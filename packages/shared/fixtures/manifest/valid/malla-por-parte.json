@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "mesh",
+  "units": "mm",
+  "parts": [
+    { "id": "cuerpo", "label": "Cuerpo", "default_filament": "pla-negro" },
+    { "id": "ojos", "label": "Ojos", "default_filament": "pla-blanco" }
+  ],
+  "color_mode": "per_part",
+  "allowed_operations": ["scale", "add_text", "add_hole", "set_part_filament"],
+  "constraints": { "max_colors": 4, "min_wall_mm": 1.2, "min_letter_height_mm": 5, "fits_build_volume": true, "max_scale": 1.5, "min_scale": 0.5 }
+}

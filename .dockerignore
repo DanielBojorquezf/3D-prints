@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+.git
+.github
+next-shadcn-admin-dashboard
+coverage
+*.md
+!apps/web/README.md
+!services/worker/README.md
+.env
+.env.*
+!.env.example

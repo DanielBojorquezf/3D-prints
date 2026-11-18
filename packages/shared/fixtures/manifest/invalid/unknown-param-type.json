@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "builtin.llavero_nombre",
+  "units": "mm",
+  "parts": [{ "id": "base", "label": "Base" }],
+  "color_mode": "per_part",
+  "params": { "color": { "type": "color", "default": "#FF0000" } }
+}

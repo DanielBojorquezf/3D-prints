@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "printlab.llavero_nombre",
+  "units": "mm",
+  "parts": [{ "id": "base", "label": "Base" }],
+  "color_mode": "per_part",
+  "params": { "nombre": { "type": "string", "max_len": 12 } },
+  "text_zones": [{ "id": "nombre", "part": "texto", "param": "nombre", "min_letter_height_mm": 6 }]
+}

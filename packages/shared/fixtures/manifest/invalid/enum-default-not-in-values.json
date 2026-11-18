@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "builtin.adorno_esfera",
+  "units": "mm",
+  "parts": [{ "id": "base", "label": "Base" }],
+  "color_mode": "per_part",
+  "params": { "fuente": { "type": "enum", "values": ["Archivo"], "default": "Comic Sans" } }
+}

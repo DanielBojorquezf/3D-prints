@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <pattern id="capas" width="8" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="5.5" x2="8" y2="5.5" stroke="#000" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <ellipse cx="400" cy="690" rx="320" ry="40" fill="#EEF1F4"/>
+  <g fill="none" stroke="#C53434" stroke-width="22" stroke-linejoin="round">
+    <path d="M230 110 L320 260 L280 260 L350 360 L110 360 L180 260 L140 260 Z"/>
+    <path d="M230 360 L230 400"/>
+    <path d="M560 110 L600 210 L700 215 L622 280 L650 380 L560 325 L470 380 L498 280 L420 215 L520 210 Z"/>
+    <circle cx="230" cy="480" r="46"/>
+    <path d="M150 700 L170 560 Q230 520 290 560 L310 700 Z"/>
+    <path d="M540 700 L540 520 Q540 450 600 450 Q660 450 660 510"/>
+  </g>
+  <g fill="none" stroke="url(#capas)" stroke-width="22" stroke-linejoin="round">
+    <path d="M230 110 L320 260 L280 260 L350 360 L110 360 L180 260 L140 260 Z"/>
+    <path d="M560 110 L600 210 L700 215 L622 280 L650 380 L560 325 L470 380 L498 280 L420 215 L520 210 Z"/>
+  </g>
+</svg>

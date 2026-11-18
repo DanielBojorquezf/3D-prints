@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "mesh",
+  "units": "mm",
+  "parts": [
+    { "id": "cuerpo", "label": "Cuerpo", "default_filament": "pla-negro" },
+    { "id": "ojos", "label": "Ojos", "default_filament": "pla-blanco" },
+    { "id": "texto_1", "label": "Texto agregado" }
+  ],
+  "color_mode": "per_part",
+  "text_zones": [{ "id": "frente", "part": "texto_1", "min_letter_height_mm": 5 }],
+  "allowed_operations": ["scale", "add_text", "add_hole", "repair", "split_by_color", "set_part_filament"],
+  "constraints": { "max_colors": 4, "min_wall_mm": 0.8, "min_letter_height_mm": 5, "fits_build_volume": true }
+}

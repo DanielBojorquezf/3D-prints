@@ -1,0 +1,45 @@
+# Web and worker. The database is Supabase: `supabase start` locally (it uses Docker),
+# or a Supabase project in production (cloud or the official self-hosted compose).
+# See docs/decisiones/0001-alojamiento-docker.md.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://host.docker.internal:55321}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+      args:
+        PRINTLAB_GIT_URL: ${PRINTLAB_GIT_URL:-}
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:55321}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
+      WORKER_ID: ${WORKER_ID:-docker-worker}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-5}
+      WORKER_REALTIME: ${WORKER_REALTIME:-1}
+      # Image to 3D (F12). Without a key, image_to_3d jobs fail without retrying.
+      MESHY_API_KEY: ${MESHY_API_KEY:-}
+      TRIPO_API_KEY: ${TRIPO_API_KEY:-}
+      IMAGE_TO_3D_PROVIDER: ${IMAGE_TO_3D_PROVIDER:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Lets a running job finish or hand itself back to the queue (loop grace is 20 s).
+    stop_grace_period: 40s
+    restart: unless-stopped

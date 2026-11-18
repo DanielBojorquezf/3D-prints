@@ -1,0 +1,14 @@
+spec.md
+task.md
+AGENTS.md
+node_modules
+.pnpm-store
+.next
+out
+dist
+coverage
+pnpm-lock.yaml
+uv.lock
+*.ttf
+supabase/.temp
+supabase/.branches

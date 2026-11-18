@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "printlab.adorno_nombre",
+  "units": "mm",
+  "parts": [{ "id": "base", "label": "Base" }],
+  "color_mode": "per_part",
+  "params": { "diametro": { "type": "number", "min": 60, "max": 110, "default": 140 } }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "builtin.llavero_nombre",
+  "units": "mm",
+  "parts": [
+    { "id": "base", "label": "Base" },
+    { "id": "texto", "label": "Texto" }
+  ],
+  "color_mode": "per_part",
+  "params": { "alto": { "type": "number", "min": 6, "max": 14 } },
+  "text_zones": [{ "id": "nombre", "part": "texto", "param": "alto", "min_letter_height_mm": 6 }]
+}

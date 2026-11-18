@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "mesh",
+  "units": "mm",
+  "parts": [
+    { "id": "cuerpo", "label": "Cuerpo" },
+    { "id": "cuerpo", "label": "Otro cuerpo" }
+  ],
+  "color_mode": "per_part"
+}

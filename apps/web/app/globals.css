@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/*
+  Tokens from spec §5.1. shadcn semantic colors (admin only) point at the same values.
+  Product colors are not tokens: they come from the filaments table.
+*/
+:root {
+  --background: #eef1f4;
+  --foreground: #1f2733;
+  --card: #ffffff;
+  --card-foreground: #1f2733;
+  --popover: #ffffff;
+  --popover-foreground: #1f2733;
+  --primary: #2443d6;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f4;
+  --secondary-foreground: #1f2733;
+  --muted: #eef1f4;
+  --muted-foreground: #5e6a78;
+  --accent: #eef1f4;
+  --accent-foreground: #1f2733;
+  --destructive: #9b2c2c;
+  --destructive-foreground: #ffffff;
+  --border: #cdd5dd;
+  --input: #cdd5dd;
+  --ring: #2443d6;
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2733;
+  --sidebar-primary: #2443d6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef1f4;
+  --sidebar-accent-foreground: #1f2733;
+  --sidebar-border: #cdd5dd;
+  --sidebar-ring: #2443d6;
+}
+
+@theme inline {
+  --color-placa: #eef1f4;
+  --color-grafito: #1f2733;
+  --color-acero: #5e6a78;
+  --color-linea: #cdd5dd;
+  --color-cobalto: #2443d6;
+  --color-blanco: #ffffff;
+  --color-carbon: #1b1a19;
+  --color-carbon-2: #242220;
+  --color-carbon-3: #302d2a;
+  --color-hueso: #efe9df;
+  --color-hueso-2: #d8d0c3;
+  --color-rojo: #b9322a;
+  --color-rojo-vivo: #d9402f;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-photo: 6px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+
+  --text-sm: 14px;
+  --text-sm--line-height: 1.45;
+  --text-base: 17.5px;
+  --text-base--line-height: 1.55;
+  --text-lg: 22px;
+  --text-lg--line-height: 1.35;
+  --text-xl: 27px;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 34px;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 43px;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 54px;
+  --text-4xl--line-height: 1.05;
+  --text-display: clamp(3.375rem, 6vw, 4.5rem);
+  --text-display--line-height: 1.02;
+}
+
+@layer base {
+  body {
+    background: var(--color-placa);
+    color: var(--color-grafito);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    font-weight: 400;
+    font-stretch: 100%;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 18px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalto);
+    outline-offset: 3px;
+  }
+}
+
+/* Display: Archivo expanded, the width that evokes extrusion. Hero and section titles only. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+@utility numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* «Del taller»: boquilla que imprime capa por capa. Doce capas en 9.6 s, una pasada por capa. */
+.nozzle-cover {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: nozzle-build 9.6s steps(12, end) infinite both;
+}
+
+.nozzle-rise {
+  animation: nozzle-rise 9.6s steps(12, end) infinite both;
+}
+
+.nozzle-sweep {
+  animation: nozzle-sweep 0.8s ease-in-out infinite alternate both;
+}
+
+@keyframes nozzle-build {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes nozzle-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-144px);
+  }
+}
+
+@keyframes nozzle-sweep {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(110px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

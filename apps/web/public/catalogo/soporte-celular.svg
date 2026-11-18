@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <pattern id="capas" width="8" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="5.5" x2="8" y2="5.5" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <ellipse cx="400" cy="650" rx="300" ry="40" fill="#EEF1F4"/>
+  <path d="M190 620 L610 620 L610 580 L290 580 L470 240 L430 220 L230 580 L190 580 Z" fill="#1C1C1C"/>
+  <path d="M190 620 L610 620 L610 580 L290 580 L470 240 L430 220 L230 580 L190 580 Z" fill="url(#capas)"/>
+  <path d="M300 590 L340 520 L380 520 L340 590 Z" fill="#2E2E2E"/>
+  <rect x="390" y="150" width="170" height="320" rx="24" fill="#2B3440" transform="rotate(28 475 310)"/>
+  <rect x="402" y="164" width="146" height="292" rx="16" fill="#5E6A78" transform="rotate(28 475 310)"/>
+</svg>

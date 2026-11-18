@@ -1,0 +1,74 @@
+{
+ "full": {
+  "grams_by_slot": {
+   "1": {
+    "slot": 1,
+    "filament_id": null,
+    "model_g": 10.93,
+    "purge_g": 1.33,
+    "total_g": 12.26,
+    "meters": 4.04
+   },
+   "2": {
+    "slot": 2,
+    "filament_id": null,
+    "model_g": 0.34,
+    "purge_g": 0.82,
+    "total_g": 1.16,
+    "meters": 0.38
+   }
+  },
+  "model_grams": 11.28,
+  "purge_grams": 2.14,
+  "total_grams": 13.42,
+  "print_seconds": 2224,
+  "plates": 1,
+  "color_changes": 6,
+  "source": "orcaslicer",
+  "warnings": []
+ },
+ "extract": {
+  "grams_by_slot": {
+   "1": {
+    "slot": 1,
+    "filament_id": null,
+    "model_g": 10.93,
+    "purge_g": 1.33,
+    "total_g": 12.26,
+    "meters": 4.04
+   },
+   "2": {
+    "slot": 2,
+    "filament_id": null,
+    "model_g": 0.34,
+    "purge_g": 0.82,
+    "total_g": 1.16,
+    "meters": 0.38
+   }
+  },
+  "model_grams": 11.28,
+  "purge_grams": 2.14,
+  "total_grams": 13.42,
+  "print_seconds": 2224,
+  "plates": 1,
+  "color_changes": 6,
+  "source": "orcaslicer",
+  "warnings": []
+ },
+ "raw": {
+  "sequence": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "tower_g": 1.103,
+  "flush_g": {
+   "2": 0.661,
+   "1": 0.378
+  }
+ }
+}

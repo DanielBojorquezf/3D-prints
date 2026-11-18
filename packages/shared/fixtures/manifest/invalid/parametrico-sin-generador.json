@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "units": "mm",
+  "parts": [{ "id": "base", "label": "Base" }],
+  "color_mode": "per_part",
+  "params": { "nombre": { "type": "string", "max_len": 12 } }
+}

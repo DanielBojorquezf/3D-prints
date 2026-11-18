@@ -1,0 +1,61 @@
+[project]
+name = "print-worker"
+version = "0.1.0"
+description = "Worker de impresión 3D. Toma jobs de Supabase y genera mallas, rebanados y renders."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10",
+    "sentry-sdk>=2.19",
+    "httpx>=0.28",
+    "websockets>=14",
+    "numpy>=2.1",
+    "trimesh>=4.5",
+    "manifold3d>=3.0",
+    "fonttools>=4.55",
+    "pillow>=11",
+    # trimesh imports these lazily for repair (normals, hole filling, connected bodies).
+    "scipy>=1.14",
+    "networkx>=3.3",
+]
+
+[project.optional-dependencies]
+# STEP import needs OpenCascade. It is heavy (~100 MB); install it only where STEP uploads are needed.
+step = ["cadquery-ocp>=7.8"]
+
+# printlab lives in a separate git repo and is imported by later job types.
+# Install it when the URL is known:
+#   uv pip install "printlab @ git+https://github.com/ORG/printlab.git"
+# Docker accepts the same URL as the build arg PRINTLAB_GIT_URL.
+
+[project.scripts]
+worker = "printworker.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/printworker"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+# `ruff format` wraps code at line-length; long user-facing Spanish messages stay on one line.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

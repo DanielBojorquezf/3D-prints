@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "printlab.litofania_rect",
+  "units": "mm",
+  "parts": [{ "id": "panel", "label": "Panel", "default_filament": "pla-blanco" }],
+  "color_mode": "per_part",
+  "params": {
+    "imagen": { "type": "image", "label": "Foto", "customer_editable": true },
+    "ancho": { "type": "number", "label": "Ancho", "min": 50, "max": 200, "step": 5, "default": 100, "unit": "mm" },
+    "alto": { "type": "number", "label": "Alto", "min": 50, "max": 200, "step": 5, "default": 150, "unit": "mm" }
+  },
+  "allowed_operations": ["set_params", "scale"],
+  "constraints": { "max_colors": 1, "min_wall_mm": 0.8 }
+}

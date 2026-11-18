@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "printlab.adorno_nombre",
+  "units": "mm",
+  "parts": [
+    { "id": "base", "label": "Base", "default_filament": "pla-blanco" },
+    { "id": "texto", "label": "Texto", "default_filament": "pla-rojo" }
+  ],
+  "color_mode": "per_part",
+  "params": {
+    "nombre": {
+      "type": "string",
+      "min_len": 1,
+      "max_len": 12,
+      "customer_editable": true,
+      "charset": "letters_es_spaces"
+    },
+    "fuente": {
+      "type": "enum",
+      "values": ["Archivo Black", "Pacifico"],
+      "customer_editable": false
+    },
+    "diametro": {
+      "type": "number",
+      "min": 60,
+      "max": 110,
+      "step": 5,
+      "default": 80,
+      "customer_editable": true
+    },
+    "agujero_colgar": { "type": "boolean", "default": true }
+  },
+  "text_zones": [{ "id": "nombre", "part": "texto", "param": "nombre", "min_letter_height_mm": 6 }],
+  "constraints": { "max_colors": 4, "min_wall_mm": 1.2, "fits_build_volume": true }
+}

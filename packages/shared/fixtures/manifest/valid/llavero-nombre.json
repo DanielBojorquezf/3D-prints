@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "kind": "parametric",
+  "generator": "builtin.llavero_nombre",
+  "units": "mm",
+  "parts": [
+    { "id": "base", "label": "Placa y aro" },
+    { "id": "texto", "label": "Texto" }
+  ],
+  "color_mode": "per_part",
+  "params": {
+    "nombre": {
+      "type": "string",
+      "label": "Nombre",
+      "min_len": 1,
+      "max_len": 12,
+      "default": "Sofía",
+      "charset": "letters_es_spaces",
+      "customer_editable": true
+    },
+    "alto_letra": { "type": "number", "label": "Alto de letra", "min": 6, "max": 14, "step": 0.5, "default": 9, "unit": "mm" },
+    "aro": { "type": "boolean", "label": "Aro para llavero", "default": true }
+  },
+  "text_zones": [{ "id": "nombre", "part": "texto", "param": "nombre", "min_letter_height_mm": 6, "max_chars": 12 }],
+  "allowed_operations": ["set_params", "set_text", "set_part_filament", "scale"]
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/expirar-pedidos", "schedule": "0 * * * *" },
+    { "path": "/api/cron/alertas", "schedule": "*/15 * * * *" }
+  ]
+}

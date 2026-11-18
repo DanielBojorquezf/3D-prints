@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "mesh",
+  "units": "mm",
+  "parts": [
+    { "id": "placa", "label": "Placa", "default_filament": "pla-blanco" },
+    { "id": "texto", "label": "Texto", "default_filament": "pla-negro" }
+  ],
+  "color_mode": "per_part",
+  "text_zones": [{ "id": "frente", "part": "texto", "min_letter_height_mm": 6, "max_chars": 10, "font": "Archivo Black" }],
+  "allowed_operations": ["set_text", "set_part_filament", "scale"]
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <pattern id="capas" width="8" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="5.5" x2="8" y2="5.5" stroke="#000" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <ellipse cx="400" cy="680" rx="250" ry="38" fill="#EEF1F4"/>
+  <ellipse cx="400" cy="640" rx="200" ry="30" fill="#8A95A3"/>
+  <g>
+    <path d="M220 330 L300 630 L400 650 L400 330 Z" fill="#9AA5B2"/>
+    <path d="M400 330 L400 650 L500 630 L580 330 Z" fill="#7C8796"/>
+    <path d="M220 330 L400 330 L580 330 L400 300 Z" fill="#B4BDC8"/>
+    <path d="M220 330 L300 630 L400 650 L500 630 L580 330 Z" fill="url(#capas)"/>
+  </g>
+  <ellipse cx="400" cy="318" rx="170" ry="22" fill="#5B4636"/>
+  <g fill="#3F8E5A">
+    <path d="M400 310 C360 240 330 200 350 150 C390 190 410 250 400 310 Z"/>
+    <path d="M400 310 C440 240 480 210 470 160 C430 190 395 250 400 310 Z"/>
+    <path d="M400 310 C340 280 290 270 260 230 C320 220 370 260 400 310 Z"/>
+    <path d="M400 310 C460 280 510 270 540 230 C480 220 430 260 400 310 Z"/>
+  </g>
+  <g fill="#2F7D4A">
+    <path d="M400 310 C385 250 390 200 400 170 C410 200 415 250 400 310 Z"/>
+  </g>
+</svg>

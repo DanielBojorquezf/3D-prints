@@ -1,0 +1,53 @@
+{
+  "orcaslicer_tag": "v2.5.1",
+  "source": "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/v2.5.1/resources/profiles/BBL/",
+  "profiles": {
+    "machine.json": {
+      "name": "Bambu Lab P2S 0.4 nozzle",
+      "category": "machine",
+      "merged_from": [
+        "Bambu Lab P2S 0.4 nozzle",
+        "fdm_bbl_3dp_001_common",
+        "fdm_machine_common",
+        "Bambu Lab P2S 0.4 nozzle template machine_start_gcode",
+        "Bambu Lab P2S 0.4 nozzle template machine_end_gcode",
+        "Bambu Lab P2S 0.4 nozzle template layer_change_gcode",
+        "Bambu Lab P2S 0.4 nozzle template time_lapse_gcode",
+        "Bambu Lab P2S 0.4 nozzle template wrapping_detection_gcode",
+        "Bambu Lab P2S 0.4 nozzle template change_filament_gcode"
+      ]
+    },
+    "process.json": {
+      "name": "0.20mm Standard @BBL P2S",
+      "category": "process",
+      "merged_from": [
+        "0.20mm Standard @BBL P2S",
+        "fdm_process_single_0.20",
+        "fdm_process_single_common",
+        "fdm_process_common"
+      ]
+    },
+    "filament_pla.json": {
+      "name": "Bambu PLA Basic @BBL P2S",
+      "category": "filament",
+      "merged_from": [
+        "Bambu PLA Basic @BBL P2S",
+        "Bambu PLA Basic @base",
+        "fdm_filament_pla",
+        "fdm_filament_common",
+        "fdm_filament_template_direct_dual_e3d"
+      ]
+    },
+    "filament_petg.json": {
+      "name": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+      "category": "filament",
+      "merged_from": [
+        "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+        "Bambu PETG Basic @base",
+        "fdm_filament_pet",
+        "fdm_filament_common",
+        "fdm_filament_template_direct_dual_e3d"
+      ]
+    }
+  }
+}

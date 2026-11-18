@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "kind": "mesh",
+  "units": "mm",
+  "parts": [{ "id": "letrero", "label": "Letrero" }],
+  "color_mode": "per_part",
+  "color_layers": [{ "from_z_mm": 2, "filament": "pla-negro" }]
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <pattern id="capas" width="8" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="5.5" x2="8" y2="5.5" stroke="#000" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <path d="M260 230 L400 120 L540 230" fill="none" stroke="#5E6A78" stroke-width="5"/>
+  <circle cx="400" cy="120" r="12" fill="#5E6A78"/>
+  <rect x="110" y="250" width="580" height="250" rx="40" fill="#E2DCCB"/>
+  <rect x="110" y="232" width="580" height="250" rx="40" fill="#F3EFE4"/>
+  <rect x="110" y="232" width="580" height="250" rx="40" fill="url(#capas)"/>
+  <circle cx="260" cy="232" r="14" fill="#FFFFFF" stroke="#CDD5DD" stroke-width="4"/>
+  <circle cx="540" cy="232" r="14" fill="#FFFFFF" stroke="#CDD5DD" stroke-width="4"/>
+  <text x="400" y="395" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="118" font-weight="700" fill="#2F7D4A" font-stretch="125%">Valeria</text>
+  <ellipse cx="400" cy="640" rx="280" ry="38" fill="#EEF1F4"/>
+</svg>
