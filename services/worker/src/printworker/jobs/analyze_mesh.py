@@ -69,10 +69,9 @@ def run(ctx: JobContext) -> dict[str, Any]:
         with_3mf=not version.get("output_3mf_path"),
     )
     update: dict[str, Any] = {**info, **paths}
-    if (
-        not version.get("manifest")
-        and (version.get("models") or {}).get("source_type") != "parametric"
-    ):
+    # El alta deja `{}` hasta que este job conoce las partes. Un dict vacío no es un manifiesto.
+    raw_manifest = version.get("manifest")
+    if (not isinstance(raw_manifest, dict) or not raw_manifest) and (version.get("models") or {}).get("source_type") != "parametric":
         update["manifest"] = default_mesh_manifest(asm)
     ctx.db.update("model_versions", {"id": eq(version["id"])}, update)
     return {

@@ -255,7 +255,7 @@ export async function retryAnalysisAction(input: { modelId: string; versionId: s
     .select("id, source_path, manifest, models ( source_type )")
     .eq("id", parsed.data.versionId)
     .maybeSingle();
-  if (!version?.source_path) return { ok: false, message: "Esta versión no tiene archivo de origen. Súbelo desde «Agregar modelo»." };
+  if (!version?.source_path) return { ok: false, message: "Esta versión no tiene archivo. Sube el STL en «Archivo 3D»." };
   const parametric = version.models?.source_type === "parametric";
   const manifest = manifestSchema.safeParse(version.manifest);
   const { error } = await supabase.from("jobs").insert(
@@ -276,6 +276,71 @@ export async function retryAnalysisAction(input: { modelId: string; versionId: s
   if (error) return { ok: false, message: `No se encoló: ${error.message}` };
   refresh(parsed.data.modelId);
   return { ok: true, message: parametric ? "Generación en la cola." : "Análisis en la cola." };
+}
+
+const meshExtensions = ["stl", "3mf", "obj", "step", "stp"] as const;
+
+/** Adjunta un STL (u OBJ, 3MF, STEP) a este modelo, crea la versión y encola la conversión a 3MF. */
+export async function attachMeshAction(input: { modelId: string; path: string }): Promise<ActionResult> {
+  const user = await requireRole(labRoles);
+  const parsed = z.object({ modelId: uuid, path: z.string().trim().min(1).max(300) }).safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Petición inválida." };
+  const { modelId, path } = parsed.data;
+  const extension = path.toLowerCase().split(".").pop() ?? "";
+  if (!path.startsWith("originales/") || !meshExtensions.includes(extension as (typeof meshExtensions)[number])) {
+    return { ok: false, message: "Sube un archivo STL, 3MF, STEP u OBJ." };
+  }
+
+  const supabase = await createClient();
+  const folder = path.split("/").slice(0, 2).join("/");
+  const { data: listed } = await supabase.storage.from("models").list(folder);
+  if (!listed?.some((object) => `${folder}/${object.name}` === path)) {
+    return { ok: false, message: "No encuentro el archivo en Storage. Vuelve a subirlo." };
+  }
+
+  const { data: current } = await supabase
+    .from("model_versions")
+    .select("id, manifest")
+    .eq("model_id", modelId)
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!current) return { ok: false, message: "Este modelo no tiene versión base." };
+
+  const previous = current.manifest;
+  const keepManifest =
+    previous !== null && typeof previous === "object" && !Array.isArray(previous) && Object.keys(previous).length > 0;
+
+  const label = extension === "stl" ? "STL" : extension.toUpperCase();
+  const { data: version, error } = await supabase
+    .from("model_versions")
+    .insert({
+      model_id: modelId,
+      version: await nextVersionNumber(supabase, modelId),
+      parent_version_id: current.id,
+      source_path: path,
+      ...(keepManifest ? { manifest: toJson(previous) } : {}),
+      created_by: user.id,
+      change_summary: `${label} subido. El worker lo convierte a 3MF y genera la vista.`,
+    })
+    .select("id, version")
+    .single();
+  if (error) return { ok: false, message: `No se creó la versión: ${error.message}` };
+
+  const { error: jobError } = await supabase.from("jobs").insert({
+    type: "analyze_mesh",
+    payload: toJson({ model_version_id: version.id, source_path: path, source_format: extension }),
+    model_id: modelId,
+    model_version_id: version.id,
+    timeout_seconds: 600,
+  });
+  refresh(modelId);
+  if (jobError) return { ok: false, message: `La versión quedó creada, pero no se encoló la conversión: ${jobError.message}`, id: version.id };
+  return {
+    ok: true,
+    message: `${label} en la versión ${version.version}. Ya puedes ver el archivo; el 3MF aparece cuando el worker termine.`,
+    id: version.id,
+  };
 }
 
 export async function cancelJobAction(input: { modelId: string; jobId: string }): Promise<ActionResult> {

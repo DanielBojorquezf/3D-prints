@@ -19,7 +19,7 @@ export function LogoMark({ className = "h-6 w-7" }: { className?: string }) {
 
 function Logo() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 rounded-pill text-lg font-semibold [font-stretch:115%]">
+    <Link href="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill text-lg font-semibold [font-stretch:115%]">
       <LogoMark />
       {shopName}
     </Link>

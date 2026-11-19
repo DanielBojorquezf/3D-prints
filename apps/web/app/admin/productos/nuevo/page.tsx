@@ -28,6 +28,7 @@ export default async function NewProductPage() {
         collections={collections}
         imageBaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}
         publishBlock={null}
+        studioBlocked={null}
         saved={false}
         initialValues={{
           name: "",

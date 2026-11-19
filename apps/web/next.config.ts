@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Pedidos especiales aceptan STL, 3MF o fotos de hasta 20 MB.
     serverActions: { bodySizeLimit: "21mb" },
+    // The dev MCP writes .next/dev/logs on every request. Turbopack watches the
+    // repo root, so that log retriggers a compile and every open tab reloads.
+    mcpServer: false,
   },
   images: {
     remotePatterns: [

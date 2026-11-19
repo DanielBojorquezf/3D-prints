@@ -2,7 +2,10 @@ import { licenseLabels } from "@impresiones/shared";
 import Link from "next/link";
 
 import { licenseVariant, sourceLabel } from "@/components/admin/lab/license";
+import { ModelCover } from "@/components/admin/lab/model-cover";
 import { Badge } from "@/components/admin/ui/badge";
+import { catalogPhoto, coverLabel, isCustomizable, pickCover } from "@/lib/lab/covers";
+import { editableSummary } from "@/lib/lab/editable";
 import { Button } from "@/components/admin/ui/button";
 import { NativeSelect, PageHeader } from "@/components/admin/ui/form-controls";
 import { Input } from "@/components/admin/ui/input";
@@ -30,7 +33,7 @@ export default async function LabLibraryPage({ searchParams }: PageProps<"/admin
   let query = supabase
     .from("models")
     .select(
-      "id, name, slug, source_type, license, license_name, author, source_url, thumbnail_url, has_third_party_ip, tags, model_versions ( id, version, manifest, render_png_path, variants ( id, products ( id, name, status ) ) )",
+      "id, name, slug, source_type, license, license_name, author, source_url, thumbnail_url, has_third_party_ip, tags, model_versions ( id, version, manifest, render_png_path, preview_glb_path, output_3mf_path, source_path, variants ( id, customizable, products ( id, name, status, product_images ( storage_path, sort ) ) ) )",
     )
     .is("archived_at", null)
     .order("source_type")
@@ -70,7 +73,7 @@ export default async function LabLibraryPage({ searchParams }: PageProps<"/admin
     <>
       <PageHeader
         title="Biblioteca de modelos"
-        description="Los modelos propios y los importados con su licencia real. Un modelo con licencia no comercial o con marcas de terceros no se puede vender hasta registrar una licencia comercial o el permiso."
+        description="La miniatura es una foto o un video del autor, o la foto de catálogo. No es la vista de Bambu Studio: esa solo aparece cuando el archivo 3D está en el taller. Debajo de cada modelo está lo que su manifiesto deja cambiar."
         actions={
           <Button asChild>
             <Link href="/admin/lab/nuevo">Agregar modelo</Link>
@@ -118,17 +121,26 @@ export default async function LabLibraryPage({ searchParams }: PageProps<"/admin
               version.variants.flatMap((variant) => (variant.products ? [[variant.products.id, variant.products] as const] : [])),
             ),
           );
-          const renderPath = latest(model)?.render_png_path;
-          const thumbnail = (renderPath ? renders.get(renderPath) : undefined) ?? model.thumbnail_url;
+          const current = latest(model);
+          const renderPath = current?.render_png_path;
+          const cover = pickCover({
+            catalog: catalogPhoto(model.model_versions),
+            renderUrl: renderPath ? (renders.get(renderPath) ?? null) : null,
+            authorUrl: model.thumbnail_url,
+          });
+          const customizable = isCustomizable(
+            current?.manifest,
+            model.model_versions.flatMap((version) => version.variants),
+          );
+          const hasMesh = Boolean(current?.preview_glb_path || current?.output_3mf_path || current?.source_path);
           return (
             <li key={model.id} className="flex flex-col overflow-hidden rounded-xl border bg-card">
-              <Link href={`/admin/lab/${model.id}`} className="relative block aspect-[4/3] bg-muted">
-                {thumbnail ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- portadas externas y URLs firmadas de Storage
-                  <img src={thumbnail} alt="" loading="lazy" className="size-full object-cover" />
+              <Link href={`/admin/lab/${model.id}`} className="relative block aspect-[4/3] overflow-hidden bg-muted">
+                {cover ? (
+                  <ModelCover src={cover.url} label={`${coverLabel[cover.kind]}${hasMesh ? "" : " · sin archivo 3D"}`} />
                 ) : (
-                  <span className="flex size-full items-center justify-center text-sm text-muted-foreground">
-                    Sin render todavía
+                  <span className="flex size-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
+                    Sin foto ni archivo 3D
                   </span>
                 )}
               </Link>
@@ -140,10 +152,12 @@ export default async function LabLibraryPage({ searchParams }: PageProps<"/admin
                   {model.author ? `${model.author} · ` : ""}
                   {sourceLabel(model.source_type, model.source_url)}
                 </p>
+                <p className="text-xs leading-snug text-muted-foreground">{editableSummary(current?.manifest)}</p>
                 <div className="flex flex-wrap gap-1">
                   <Badge variant={licenseVariant(model.license, model.has_third_party_ip)}>
                     {model.license_name ?? licenseLabels[model.license]}
                   </Badge>
+                  {customizable ? <Badge variant="success">Personalizable</Badge> : null}
                   {model.has_third_party_ip ? <Badge variant="destructive">Marca o personaje de terceros</Badge> : null}
                   {model.model_versions.length > 0 ? (
                     <Badge variant="outline">v{Math.max(...model.model_versions.map((version) => version.version))}</Badge>

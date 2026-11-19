@@ -77,7 +77,7 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
       const hero = blocks.hero;
 
       return (
-        <section className="relative flex min-h-[calc(100svh-6.75rem)] flex-col overflow-hidden bg-carbon text-hueso">
+        <section className="relative flex min-h-[calc(100svh-7.25rem)] flex-col overflow-hidden bg-carbon text-hueso">
           <Link
             href="/p/adorno-navideno-con-nombre"
             aria-label="Esfera con nombre"
@@ -109,7 +109,7 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
             </div>
           </div>
           {hero.facts.length > 0 ? (
-            <ul className="relative z-10 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 px-5 py-5 text-sm text-hueso-2 lg:px-8">
+            <ul className="relative z-10 grid gap-x-8 gap-y-3 border-t border-white/10 px-5 py-5 text-sm text-hueso-2 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
               {hero.facts.map((fact) => (
                 <li key={fact.value}>
                   <span className="font-semibold text-hueso">{fact.value}</span> {fact.label}
@@ -136,14 +136,27 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
       if (!feature) return null;
 
       return (
-        <section id="temporada" aria-labelledby="temporada-titulo" className="bg-hueso text-carbon">
-          <div className="mx-auto max-w-7xl px-5 py-16 md:py-24">
-            <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-              <div>
+        <section id="temporada" aria-labelledby="temporada-titulo" className="overflow-hidden bg-hueso text-carbon">
+          <div className="relative">
+            <div className="relative h-[46vh] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]">
+              {season.heroImage ? (
+                <ProductImage
+                  url={season.heroImage}
+                  alt=""
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  className="object-cover object-center"
+                />
+              ) : feature.image ? (
+                <ProductImage url={feature.image.url} alt="" sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" />
+              ) : null}
+              <span className="absolute inset-0 bg-gradient-to-t from-hueso via-hueso/30 to-transparent lg:bg-gradient-to-r lg:from-hueso lg:via-hueso/50 lg:to-transparent" />
+            </div>
+            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-12 lg:min-h-[70vh] lg:py-24">
+              <div className="max-w-xl">
                 <h2 id="temporada-titulo" className="display text-[clamp(2.4rem,5.4vw,4rem)]">
                   {season.name}
                 </h2>
-                <p className="mt-4 max-w-[44ch] text-lg text-[#4a4540]">{season.description}</p>
+                <p className="mt-4 max-w-[36ch] text-lg text-[#4a4540]">{season.description}</p>
                 <Link
                   href={`/temporada/${season.slug}`}
                   className="mt-6 inline-flex h-12 items-center rounded-pill bg-rojo px-6 font-semibold text-hueso hover:bg-rojo-vivo"
@@ -151,15 +164,10 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
                   Ver toda la temporada
                 </Link>
               </div>
-              <div className="relative aspect-[16/9] overflow-hidden rounded-panel bg-carbon-2">
-                {season.heroImage ? (
-                  <ProductImage url={season.heroImage} alt={`Ilustración de la temporada ${season.name}`} sizes="(min-width: 1024px) 720px, 100vw" />
-                ) : feature.image ? (
-                  <ProductImage url={feature.image.url} alt={feature.image.alt} sizes="(min-width: 1024px) 720px, 100vw" />
-                ) : null}
-              </div>
             </div>
-            <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+          </div>
+          <div className="mx-auto max-w-7xl px-5 pb-16 md:pb-24">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
               <li className="col-span-2 lg:row-span-2">
                 <ProductCard product={feature} size="feature" swatches={swatches} />
               </li>

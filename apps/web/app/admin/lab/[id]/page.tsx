@@ -16,6 +16,8 @@ import { Card, CardTitle, PageHeader } from "@/components/admin/ui/form-controls
 import { resolveModel } from "@/lib/ai/provider";
 import { monthSpendUsd, spendStatus } from "@/lib/ai/spend";
 import { catalogRoles, labRoles, requireRole } from "@/lib/auth";
+import { catalogPhoto, coverLabel, pickCover } from "@/lib/lab/covers";
+import { editableSummary } from "@/lib/lab/editable";
 import { signModelPaths } from "@/lib/lab/data";
 import { parseStoredOperations } from "@/lib/lab/drafts";
 import { explainJobError } from "@/lib/lab/job-errors";
@@ -62,7 +64,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/ad
   const [{ data: model }, { data: drafts }, { data: jobs }, pricing, aiSettings, spent, { data: threads }] = await Promise.all([
     supabase
       .from("models")
-      .select("*, model_versions ( id, variants ( id, sku, products ( id, name ) ) )")
+      .select("*, model_versions ( id, variants ( id, sku, products ( id, name, product_images ( storage_path, sort ) ) ) )")
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -136,6 +138,11 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/ad
     return content && typeof content.id === "string" && Array.isArray(content.parts) ? [content as ChatMessage] : [];
   });
 
+  const cover = pickCover({
+    catalog: catalogPhoto(model.model_versions),
+    renderUrl: version.render_png_path ? (signed.get(version.render_png_path) ?? null) : null,
+    authorUrl: model.thumbnail_url,
+  });
   const bbox = state.bbox ?? parseBBox(version.bbox_mm);
   const tooBig = bbox ? bbox.x > BED || bbox.y > BED || bbox.z > BED : false;
   const warnings = [
@@ -182,6 +189,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/ad
         }
       />
 
+      <p className="mb-4 rounded-lg border bg-card p-3 text-sm">{editableSummary(state.manifest)}</p>
       {warnings.length ? (
         <ul className="mb-4 list-disc space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-3 pl-7 text-sm text-amber-900" role="status">
           {warnings.map((warning) => (
@@ -201,6 +209,9 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/ad
           bbox={bbox}
           versionSource={viewerSource(version, signed)}
           versionRenderUrl={version.render_png_path ? (signed.get(version.render_png_path) ?? null) : null}
+          posterUrl={cover?.url ?? null}
+          posterLabel={cover ? coverLabel[cover.kind] : null}
+          threeMfUrl={version.output_3mf_path ? (signed.get(version.output_3mf_path) ?? null) : null}
           drafts={workspaceDrafts}
           products={products.data ?? []}
           canCreateVariant={isCatalog}

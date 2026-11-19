@@ -24,7 +24,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
     supabase
       .from("products")
       .select(
-        `*, variants ( id, sku, name, price_cents, customizable, is_active, sort, model_versions ( version, models ( name, license ) ) ),
+        `*, variants ( id, sku, name, price_cents, customizable, is_active, sort, model_versions ( version, models ( name, license, has_third_party_ip ) ) ),
          product_images ( storage_path, alt, sort ), product_collections ( collection_id )`,
       )
       .eq("id", id)
@@ -35,6 +35,13 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   if (!product) notFound();
 
   const variants = [...product.variants].sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.sort - b.sort);
+  const blockedModel = variants.find((variant) => {
+    const model = variant.model_versions?.models;
+    return model?.has_third_party_ip || model?.license === "nc" || model?.license === "unknown";
+  });
+  const studioBlocked = blockedModel
+    ? "Este producto está ligado a un modelo con licencia no comercial o con marca de terceros. No se genera la foto de la tienda."
+    : null;
 
   return (
     <>
@@ -62,6 +69,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         collections={options.collections}
         imageBaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}
         publishBlock={block ?? null}
+        studioBlocked={studioBlocked}
         saved={search.guardado === "1"}
         initialValues={{
           name: product.name,

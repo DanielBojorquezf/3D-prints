@@ -3,6 +3,7 @@
 import type { Manifest, ParamValue } from "@impresiones/shared";
 import { useMemo, useState } from "react";
 
+import { AttachMeshForm } from "@/components/admin/lab/attach-mesh-form";
 import { DraftsPanel, type DraftItem } from "@/components/admin/lab/drafts-panel";
 import { EditForm, type EditPreview } from "@/components/admin/lab/edit-form";
 import { LabChat, type ChatMessage } from "@/components/admin/lab/lab-chat";
@@ -22,6 +23,9 @@ type Props = {
   bbox: { x: number; y: number; z: number } | null;
   versionSource: ViewerSource;
   versionRenderUrl: string | null;
+  posterUrl: string | null;
+  posterLabel: string | null;
+  threeMfUrl: string | null;
   drafts: WorkspaceDraft[];
   products: { id: string; name: string }[];
   canCreateVariant: boolean;
@@ -45,8 +49,8 @@ export function ModelWorkspace(props: Props) {
   const dirty = preview !== null && (JSON.stringify(preview.params) !== JSON.stringify(props.params) || preview.scalePct !== 100);
 
   const approx = useMemo<ApproxPreview | null>(() => {
+    if (!dirty) return null;
     if (!manifest || manifest.kind !== "parametric") return null;
-    if (props.versionSource && !dirty) return null;
     const params = preview?.params ?? props.params;
     const zone = manifest.text_zones[0];
     const text = zone?.param ? params[zone.param] : undefined;
@@ -58,7 +62,7 @@ export function ModelWorkspace(props: Props) {
       plate: props.bbox ? [props.bbox.x, props.bbox.y, Math.max(props.bbox.z - 1.5, 1)] : undefined,
       scale: (preview?.scalePct ?? 100) / 100,
     };
-  }, [manifest, preview, props.params, props.versionSource, props.bbox, partColors, dirty]);
+  }, [manifest, preview, props.params, props.bbox, partColors, dirty]);
 
   const source = draft?.source ?? (approx ? null : props.versionSource);
   const latestDraft = drafts[0] ?? null;
@@ -75,8 +79,18 @@ export function ModelWorkspace(props: Props) {
               </button>
             ) : null}
             {approx ? <span className="text-xs text-muted-foreground">El render real aparece al crear el borrador.</span> : null}
+            {!source && !approx && props.posterUrl ? (
+              <span className="text-xs text-muted-foreground">Foto de referencia. El visor 3D aparece cuando el archivo está en el taller.</span>
+            ) : null}
           </div>
-          <ModelViewer source={source} partColors={partColors} approx={source ? null : approx} />
+          <ModelViewer
+            source={source}
+            partColors={partColors}
+            approx={source ? null : approx}
+            posterUrl={source || approx ? null : props.posterUrl}
+            posterLabel={props.posterLabel}
+          />
+          <AttachMeshForm modelId={props.modelId} threeMfUrl={props.threeMfUrl} />
         </Card>
         <aside className="lg:sticky lg:top-4 lg:self-start">
           <h2 className="mb-2 text-base font-semibold">Asistente</h2>

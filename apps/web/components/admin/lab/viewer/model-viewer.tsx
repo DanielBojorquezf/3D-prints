@@ -8,6 +8,7 @@ import { ThreeMFLoader } from "three/examples/jsm/loaders/3MFLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 
+import { ModelCover } from "@/components/admin/lab/model-cover";
 import { Button } from "@/components/admin/ui/button";
 
 const BED = 256;
@@ -31,6 +32,9 @@ type Props = {
   /** parte → color hex (del filament_map). */
   partColors?: Record<string, string>;
   approx?: ApproxPreview | null;
+  /** Foto de catálogo o del autor cuando todavía no hay malla en el taller. */
+  posterUrl?: string | null;
+  posterLabel?: string | null;
   className?: string;
   label?: string;
 };
@@ -186,7 +190,7 @@ function BuildVolume() {
   );
 }
 
-export function ModelViewer({ source, partColors = {}, approx, className, label = "Vista 3D del modelo" }: Props) {
+export function ModelViewer({ source, partColors = {}, approx, posterUrl, posterLabel, className, label = "Vista 3D del modelo" }: Props) {
   const [edges, setEdges] = useState(false);
   const [wireframe, setWireframe] = useState(false);
   const [clipOn, setClipOn] = useState(false);
@@ -213,9 +217,11 @@ export function ModelViewer({ source, partColors = {}, approx, className, label 
   return (
     <div className={className}>
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-[#EEF1F4]" role="img" aria-label={label}>
-        {empty ? (
+        {empty && posterUrl ? (
+          <ModelCover src={posterUrl} label={posterLabel ?? "Foto de referencia"} />
+        ) : empty ? (
           <p className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-            Todavía no hay vista previa. Aparece cuando el worker termine el análisis o la generación.
+            Todavía no hay archivo 3D en el taller. Sube el 3MF o genera el modelo para verlo aquí.
           </p>
         ) : (
           <ViewerBoundary

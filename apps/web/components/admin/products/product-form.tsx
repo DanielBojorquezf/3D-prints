@@ -6,6 +6,7 @@ import { useActionState, useState, useTransition } from "react";
 
 import { saveProduct, uploadProductImage, type ProductFormState } from "@/app/admin/productos/actions";
 import { GenerateCopyButton } from "@/components/admin/products/generate-copy-button";
+import { GenerateStudioForm } from "@/components/admin/products/generate-studio-form";
 import { Button } from "@/components/admin/ui/button";
 import { Card, CardTitle, Checkbox, FieldHint, Label, NativeSelect, Textarea } from "@/components/admin/ui/form-controls";
 import { Input } from "@/components/admin/ui/input";
@@ -34,6 +35,7 @@ export function ProductForm({
   collections,
   imageBaseUrl,
   publishBlock,
+  studioBlocked,
   saved,
 }: {
   productId?: string;
@@ -42,6 +44,7 @@ export function ProductForm({
   collections: Option[];
   imageBaseUrl: string;
   publishBlock: string | null;
+  studioBlocked: string | null;
   saved: boolean;
 }) {
   const [values, setValues] = useState(initialValues);
@@ -304,6 +307,11 @@ export function ProductForm({
             <FieldHint>JPG, PNG, WEBP o AVIF de hasta 5 MB. La primera foto es la portada.</FieldHint>
           </Label>
           {uploadMessage ? <p role="status" className="text-sm">{uploadMessage}</p> : null}
+          <GenerateStudioForm
+            productId={productId}
+            blocked={studioBlocked}
+            onPhoto={(photo) => setValues((current) => ({ ...current, images: [...current.images, photo] }))}
+          />
         </Card>
       </div>
 
