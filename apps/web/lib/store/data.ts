@@ -293,7 +293,7 @@ const legalDefault = {
 const contentDefaults: ContentBlocks = {
   announcement: { text: "" },
   hero: {
-    title: "Lo que pides, impreso en el taller.",
+    title: "Tu imaginación en otra dimensión.",
     subtitle: "Un taller chico en México. Hacemos regalos, piezas de temporada y refacciones. El precio que ves es el que pagas.",
     product_slug: "",
     default_text: "Sofía",

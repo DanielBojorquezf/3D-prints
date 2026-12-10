@@ -131,8 +131,11 @@ async function HomeSection({
             }`}
           >
             <div className="lg:max-w-[46%]">
-              <p className="font-bold italic text-naranja lg:text-lg">{shopTagline}</p>
-              <h1 className="display mt-3 max-w-[13ch] text-[clamp(2.5rem,5.4vw,5rem)] lg:mt-4">{hero.title}</h1>
+              {/* El lema va arriba del titular solo cuando el titular no es el lema mismo. */}
+              {hero.title.trim() === shopTagline ? null : (
+                <p className="mb-3 font-bold italic text-naranja lg:mb-4 lg:text-lg">{shopTagline}</p>
+              )}
+              <h1 className="display max-w-[13ch] text-[clamp(2.5rem,5.4vw,5rem)]">{hero.title}</h1>
               {hero.subtitle ? <p className="mt-4 max-w-[40ch] text-crema-2 lg:mt-6 lg:text-lg">{hero.subtitle}</p> : null}
               <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
                 <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-naranja px-7 font-bold text-marino hover:bg-naranja-vivo">

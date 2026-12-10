@@ -22,7 +22,7 @@ Con la marca Eje Z Craft ya aplicada (decisión 0007), tres cosas seguían vién
 
 ### Hero
 
-- Tradicional y limpio: lema, titular, subtítulo y dos botones («Ver el catálogo» y «Pedir una pieza a medida»). A la derecha (arriba en móvil), la foto del producto. **Sin datos técnicos ni precios**: los cuatro datos bajo el hero (256 mm, 4 colores…) y la píldora con el precio del producto se quitaron; a quien compra un regalo no le dicen nada.
+- Tradicional y limpio: titular (hoy el lema de la marca; si el titular es otro, el lema va arriba en naranja), subtítulo y dos botones («Ver el catálogo» y «Pedir una pieza a medida»). A la derecha (arriba en móvil), la foto del producto. **Sin datos técnicos ni precios**: los cuatro datos bajo el hero (256 mm, 4 colores…) y la píldora con el precio del producto se quitaron; a quien compra un regalo no le dicen nada.
 - **Llena la pantalla exacta**: aviso superior + hero = `100svh` (`--aviso-h` y `--nav-h` en `globals.css`). En teléfonos chicos crece si el texto no cabe; nunca deja ver la sección siguiente a medias.
 - La foto **se funde con el marino** con una máscara (`hero-photo`): se desvanece hacia la izquierda y hacia abajo, sin capa de color encima. Detrás va la retícula de plano técnico del logotipo (`blueprint`), apenas visible.
 - La foto sale del contenido: `image_url` del bloque `hero`, o la foto del producto de `product_slug`. El campo `facts` del bloque `hero` se conserva en el esquema para leer contenido guardado, pero ya no se muestra ni se edita.
