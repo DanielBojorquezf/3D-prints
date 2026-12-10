@@ -38,18 +38,10 @@ export function deliveryLabel(product: Pick<StoreProduct, "fulfillment" | "leadT
   return `Listo en ${product.leadTimeDays} ${product.leadTimeDays === 1 ? "día" : "días"}`;
 }
 
-function Badge({ children, tone = "light" }: { children: React.ReactNode; tone?: "light" | "dark" }) {
-  return (
-    <span
-      className={`rounded-pill px-2.5 py-1 text-sm font-semibold leading-none ${
-        tone === "dark" ? "bg-marino text-blanco" : "bg-blanco/95 text-marino"
-      }`}
-    >
-      {children}
-    </span>
-  );
-}
-
+/**
+ * Foto con esquinas redondeadas y, debajo, nombre y precio sobre el fondo de la sección (§5.1): sin caja ni sombra.
+ * El texto hereda el color de la sección, así la misma tarjeta sirve sobre crema y sobre marino.
+ */
 export function ProductCard({
   product,
   size = "default",
@@ -61,51 +53,62 @@ export function ProductCard({
   swatches?: Swatch[];
   priority?: boolean;
 }) {
-  const aspect = size === "feature" ? "aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[480px]" : size === "wide" ? "aspect-[16/10]" : "aspect-[4/5]";
+  const aspect =
+    size === "feature"
+      ? "aspect-[4/5] lg:aspect-auto lg:min-h-[480px] lg:flex-1"
+      : size === "wide"
+        ? "aspect-[16/10]"
+        : "aspect-[4/5]";
   const sizes =
     size === "default" ? "(min-width: 1024px) 300px, 50vw" : "(min-width: 1024px) 620px, 100vw";
   const dots = product.customizable ? swatches.slice(0, 5) : [];
+  const large = size !== "default";
 
   return (
-    <Link href={`/p/${product.slug}`} className="group flex h-full flex-col overflow-hidden rounded-panel bg-marino-2 text-crema">
-      <div className={`relative overflow-hidden bg-marino ${aspect}`}>
+    <Link href={`/p/${product.slug}`} className="group flex h-full flex-col gap-3.5">
+      <div className={`relative overflow-hidden rounded-panel bg-marino-2 ${aspect}`}>
         {product.image ? (
           <ProductImage
             url={product.image.url}
             alt={product.image.alt}
             sizes={sizes}
             priority={priority}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-sm text-crema-2">Sin foto todavía</div>
         )}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {product.customizable ? <Badge tone="dark">Personalizable</Badge> : null}
-          <Badge>{deliveryLabel(product)}</Badge>
-        </div>
+        {product.customizable ? (
+          <span className="absolute left-3 top-3 rounded-pill bg-crema px-3 py-1.5 text-sm font-bold leading-none text-marino">
+            Personalizable
+          </span>
+        ) : null}
       </div>
-      <div className="mt-auto flex items-start justify-between gap-3 border-t border-marino-3 px-4 py-4">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className={`font-semibold group-hover:underline ${size === "default" ? "" : "text-lg"}`}>{product.name}</p>
-          {product.description ? (
-            <p className="mt-1 line-clamp-2 max-w-[48ch] text-sm text-crema-2">{product.description}</p>
+          <p className={`font-bold leading-snug underline-offset-4 group-hover:underline ${large ? "text-lg" : ""}`}>
+            {product.name}
+          </p>
+          {large && product.description ? (
+            <p className="mt-1 line-clamp-2 max-w-[48ch] text-sm opacity-75">{product.description}</p>
           ) : null}
-          {dots.length > 0 ? (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-crema-2">
-              <span className="flex -space-x-1" aria-hidden>
-                {dots.map((dot) => (
-                  <span key={dot.hex} className="size-4 rounded-full border border-blanco" style={{ backgroundColor: dot.hex }} />
-                ))}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm opacity-75">
+            {deliveryLabel(product)}
+            {dots.length > 0 ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="flex -space-x-1" aria-hidden>
+                  {dots.map((dot) => (
+                    <span key={dot.hex} className="size-3.5 rounded-full border border-blanco" style={{ backgroundColor: dot.hex }} />
+                  ))}
+                </span>
+                {swatches.length} colores
               </span>
-              {swatches.length} colores
-            </p>
-          ) : null}
-          <p className="mt-2 text-sm font-semibold text-naranja-vivo">Ver pieza</p>
+            ) : null}
+          </p>
         </div>
-        <p className="numeric shrink-0 text-right">
-          {product.customizable ? <span className="block text-sm text-crema-2">Desde</span> : null}
-          <span className="font-semibold">{formatPesos(product.priceCents)}</span>
+        <p className="numeric shrink-0 text-right leading-snug">
+          {product.customizable ? <span className="block text-sm opacity-75">Desde</span> : null}
+          <span className={`font-bold ${large ? "text-lg" : ""}`}>{formatPesos(product.priceCents)}</span>
         </p>
       </div>
     </Link>

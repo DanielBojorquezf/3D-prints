@@ -42,7 +42,7 @@ Reglas que salen del contraste:
 - **El naranja de marca no se usa como texto sobre crema o blanco** (2.4:1). Ahí va `naranja-oscuro` o marino. Los errores usan `destructive`, no el naranja.
 - **El foco** es marino sobre claro y `naranja-vivo` dentro de una superficie marino (regla en la capa base de `globals.css`).
 
-La spec original había descartado «crema con serif y acento terracota». Esta paleta no es esa: la base es marino, el acento es el naranja del logotipo y no hay serif (sigue Archivo con el display expandido). Las clases usan nombres, no hex: un ajuste de color es un cambio en `globals.css` y `tokens.ts`.
+La spec original había descartado «crema con serif y acento terracota». Esta paleta no es esa: la base es marino, el acento es el naranja del logotipo y no hay serif (la tipografía se cambió después: decisión 0008). Las clases usan nombres, no hex: un ajuste de color es un cambio en `globals.css` y `tokens.ts`.
 
 ### Panel: menú marino, contenido claro
 

@@ -120,7 +120,7 @@ async function Product({ slug }: { slug: string }) {
                 </span>
               ) : null}
             </div>
-            <h1 className="display text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.95]">
+            <h1 className="display text-[clamp(2.25rem,4vw,3.5rem)]">
               {product.name}
             </h1>
             <p className="max-w-[52ch] text-lg text-pizarra">{product.description}</p>

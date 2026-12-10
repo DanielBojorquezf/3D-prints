@@ -133,21 +133,6 @@ export function PartIllustration({ index }: { index: number }) {
   );
 }
 
-/** Carrete de filamento visto de frente, del color real. */
-export function Spool({ hex }: { hex: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className="size-14" aria-hidden>
-      <circle cx="32" cy="32" r="30" fill="#C6BEB2" />
-      <circle cx="32" cy="32" r="25" fill={hex} />
-      {[21, 17, 13].map((r) => (
-        <circle key={r} cx="32" cy="32" r={r} fill="none" stroke="#000" strokeOpacity="0.12" strokeWidth="1" />
-      ))}
-      <circle cx="32" cy="32" r="9" fill="#FBECD5" />
-      <circle cx="32" cy="32" r="4" fill="#52607A" />
-    </svg>
-  );
-}
-
 /** Impresión fallida («espagueti») para la página 404. */
 export function FailedPrint() {
   return (

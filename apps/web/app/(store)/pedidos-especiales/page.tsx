@@ -45,7 +45,7 @@ export default function SpecialOrdersPage() {
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr]">
       <div className="min-w-0">
-        <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">
+        <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)]">
           Pedidos especiales
         </h1>
         <p className="mt-5 max-w-[48ch] text-lg text-pizarra">

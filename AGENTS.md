@@ -165,8 +165,10 @@ La tienda tiene una identidad propia definida en `spec.md` §5.1. Respétala exa
 - Tokens: `marino` `#0B1B35`, `crema` `#FBECD5`, `naranja` `#FB7503`, `naranja-oscuro` `#A84C06`, `pizarra` `#52607A`, `linea` `#DDCBAF`, `blanco` `#FFFFFF` (`docs/decisiones/0007-sistema-de-diseno.md`). Los colores de producto salen de la tabla `filaments`, no de los tokens.
 - Contraste: sobre `naranja` el texto va en `marino`, nunca en blanco. El naranja de marca no se usa como texto sobre crema o blanco: ahí va `naranja-oscuro` o `marino`. Los errores usan `destructive`.
 - El panel lleva el menú lateral marino y `marino` como color primario; el naranja marca, no acciona. Sus páginas se arman con las primitivas de `components/admin/ui/form-controls.tsx` (`PageHeader`, `Card`, `StatCard`, `EmptyState`, `Meter`).
-- Tipografía: Archivo variable. El display va en `wdth` 125; el cuerpo en `wdth` 100.
+- Tipografía: Plus Jakarta Sans variable (`docs/decisiones/0008-tipografia-hero-y-fotos-marino.md`). El display va en `wght` 800 con interletra apretada; el cuerpo en `wght` 400. La cursiva gruesa es solo para la marca y el lema.
+- Fotos: las de estudio llevan fondo marino. Sobre una foto oscura solo se funde marino, nunca crema. El hero funde la foto con una máscara y por eso exige fondo marino.
 - Lo memorable es el hero: el objeto 3D imprimiéndose capa por capa y el personalizador vivo. Todo lo demás queda sobrio.
+- La portada le habla a quien compra: qué puede pedir, cuánto cuesta y cómo le llega. Milímetros, materiales, impresora y colores cargados van en «Preguntas», no en el hero ni en secciones propias. El hero llena la pantalla exacta y la barra de navegación va encima de él, transparente hasta que la página se mueve.
 - Prohibido: etiquetas en mayúsculas sobre los títulos, resaltar una palabra del titular en otro color, flechas "→" en botones, numeración 01/02/03 fuera de "Cómo funciona", animaciones de aparición por sección, tarjetas idénticas con sombra gris y cualquier paleta crema con terracota.
 - shadcn/ui solo en el admin.
 - Calidad mínima: responsive desde 360 px, foco visible, `prefers-reduced-motion`, contraste AA, compra posible sin el 3D.

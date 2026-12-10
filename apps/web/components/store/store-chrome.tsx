@@ -4,6 +4,7 @@ import Link from "next/link";
 import { exitPreview } from "@/app/(store)/preview-actions";
 import { Logo } from "@/components/brand/logo";
 import { CartLink } from "@/components/store/cart-link";
+import { StoreNav } from "@/components/store/store-nav";
 import { shopTagline } from "@/lib/store/brand";
 import { getActiveSeason, getCategories, getStoreContent } from "@/lib/store/data";
 
@@ -34,52 +35,29 @@ export async function StoreHeader() {
       >
         Saltar al contenido
       </a>
-      <div className="bg-naranja text-center text-sm text-marino">
-        <p className="mx-auto max-w-7xl px-5 py-2 text-balance sm:truncate">
-          {announcement || "Impresión 3D bajo pedido, hecha en el taller."}{" "}
-          <Link href="/pedidos-especiales" className="font-semibold underline">
+      <div className="h-[var(--aviso-h)] bg-naranja text-[13px] text-marino sm:text-sm">
+        <p className="mx-auto flex h-full max-w-7xl items-center justify-center gap-1.5 px-4">
+          <span className="truncate">{announcement || "Impresión 3D bajo pedido, hecha en el taller."}</span>
+          <Link href="/pedidos-especiales" className="hidden shrink-0 font-bold underline sm:inline">
             Cotizar una pieza
           </Link>
         </p>
       </div>
-      <header className="sticky top-0 z-30 border-b border-marino-3 bg-marino/92 text-crema backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:gap-6">
-          <HomeLink />
-          <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="text-crema-2 hover:text-crema">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex shrink-0 items-center gap-1 text-sm sm:text-base">
-            <span className="rounded-pill border border-marino-3 px-3 py-2 hover:border-crema-2">
-              <CartLink />
-            </span>
-            <Link href="/cuenta" className="rounded-pill px-2 py-2 text-crema-2 hover:text-crema sm:px-3">
-              Cuenta
-            </Link>
-          </div>
-        </div>
-        <nav aria-label="Principal móvil" className="flex gap-2 overflow-x-auto border-t border-marino-3 px-5 py-2 md:hidden">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="shrink-0 rounded-pill border border-marino-3 px-4 py-1.5 text-sm text-crema-2">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
+      <StoreNav links={links} logo={<HomeLink />} cart={<CartLink />} />
     </>
   );
 }
 
 export function StoreHeaderFallback() {
   return (
-    <header className="border-b border-marino-3 bg-marino text-crema">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-        <HomeLink />
-      </div>
-    </header>
+    <>
+      <div className="h-[var(--aviso-h)] bg-naranja" />
+      <header className="store-nav sticky top-0 z-30 h-[var(--nav-h)] bg-marino text-crema">
+        <div className="mx-auto flex h-full max-w-7xl items-center px-5">
+          <HomeLink />
+        </div>
+      </header>
+    </>
   );
 }
 

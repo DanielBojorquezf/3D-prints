@@ -201,20 +201,20 @@ function Plastic({ color, cut }: { color: string; cut: Cut }) {
   );
 }
 
-function archivoFamily() {
-  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim();
+function pageFamily() {
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-jakarta").trim();
   return family || "sans-serif";
 }
 
 /**
- * Nombre dibujado con la misma Archivo de la página sobre un canvas 2D. Sin troika: su worker
+ * Nombre dibujado con la misma tipografía de la página sobre un canvas 2D. Sin troika: su worker
  * evalúa código y la CSP de producción no permite `unsafe-eval`.
  */
 function useNameTexture(name: string, ink: string, aspect: number) {
   const [fontReady, setFontReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    document.fonts.load(`700 120px ${archivoFamily()}`).finally(() => alive && setFontReady(true));
+    document.fonts.load(`700 120px ${pageFamily()}`).finally(() => alive && setFontReady(true));
     return () => {
       alive = false;
     };
@@ -229,9 +229,8 @@ function useNameTexture(name: string, ink: string, aspect: number) {
     canvas.dataset.fontReady = String(fontReady);
     const context = canvas.getContext("2d");
     if (context) {
-      const family = archivoFamily();
+      const family = pageFamily();
       let size = height * 0.62;
-      context.fontStretch = "expanded";
       const font = () => `700 ${size}px ${family}`;
       context.font = font();
       while (context.measureText(name).width > width * 0.9 && size > 24) {

@@ -216,11 +216,12 @@ Marca: nombre «Eje Z Craft», lema «Tu imaginación en otra dimensión.» y lo
 
 Los **colores de producto no son tokens de UI**: las muestras de color salen de la tabla `filaments` (solo los marcados `is_available_for_customers` y con stock). La página muestra los colores reales que tenemos en el taller.
 
-Tipografía: **Archivo** (variable, ejes `wdth` 62–125 y `wght`), una sola familia:
+Tipografía: **Plus Jakarta Sans** (variable, eje `wght` 200–800, redonda y cursiva), una sola familia para la tienda y el panel (`docs/decisiones/0008-tipografia-hero-y-fotos-marino.md`, que reemplaza a Archivo con el display expandido):
 
-- Display: `wdth` 125 (expandida), `wght` 650, interletra −0.01em. La anchura expandida evoca la extrusión. Solo en el titular del hero y en los títulos de sección.
-- Títulos de producto: `wdth` 100, `wght` 600.
-- Cuerpo: `wdth` 100, `wght` 400, 17 px en móvil y 18 px en escritorio, `line-height` 1.55, líneas ≤ 70 caracteres.
+- Display: `wght` 800, interletra −0.03em, interlineado 1.05, líneas equilibradas. En titulares y títulos de sección.
+- Cursiva gruesa: solo en el nombre de la marca y en el lema, como en el logotipo.
+- Títulos de producto: `wght` 700.
+- Cuerpo: `wght` 400, 17 px en móvil y 18 px en escritorio, `line-height` 1.55, líneas ≤ 70 caracteres.
 - Precios y datos: `font-variant-numeric: tabular-nums`, misma familia (sin monoespaciada).
 - Escala modular 1.25: 14 · 17.5 · 22 · 27 · 34 · 43 · 54 px (el display del hero llega a 54–72 px con `clamp`).
 
@@ -259,7 +260,7 @@ Catálogo: rejilla asimétrica. Los destacados (`is_featured`) ocupan 2 columnas
 #### Revisión contra los defaults (hecha antes de fijar el plan)
 
 - Se descartó "número grande + etiqueta + degradado" en el hero: el personalizador vivo es lo característico de este negocio.
-- Se descartó el fondo crema con serif y acento terracota, y el negro con un acento ácido. La primera versión usaba una base fría (`placa` con `cobalto`); al definirse la marca, todo el sitio pasó a marino, naranja y crema (decisión 0007). Sigue sin serif: Archivo con el display expandido.
+- Se descartó el fondo crema con serif y acento terracota, y el negro con un acento ácido. La primera versión usaba una base fría (`placa` con `cobalto`); al definirse la marca, todo el sitio pasó a marino, naranja y crema (decisión 0007). Sigue sin serif: Plus Jakarta Sans (decisión 0008).
 - Se descartaron las tarjetas SaaS idénticas: el catálogo usa una rejilla asimétrica guiada por `is_featured`.
 - Prohibido en la landing: etiquetas en mayúsculas sobre los títulos, resaltar una sola palabra del titular en otro color, separadores "A · B · C" decorativos, flechas "→" en botones, numeración 01/02/03 (excepto en "Cómo funciona", que sí es una secuencia), animaciones de aparición en cada sección.
 
@@ -269,9 +270,9 @@ Catálogo: rejilla asimétrica. Los destacados (`is_featured`) ocupan 2 columnas
 2. **Temporada activa**: la colección con `starts_at ≤ hoy ≤ ends_at` y la mayor prioridad. Banner + 4–8 productos.
 3. **Lo más pedido**: productos con `is_featured`, ordenados por `featured_sort`.
 4. **Cómo funciona** (secuencia real de 4 pasos): eliges, personalizas y ves la vista previa, pagas (tarjeta, OXXO o SPEI), lo imprimimos y lo recoges o te lo enviamos.
-5. **Del taller**: tira de time-lapses reales de la impresora (`product_images.kind = 'timelapse'`), video corto en bucle silenciado y con carga diferida. Prueba de que se fabrica aquí.
+5. **Del taller**: un párrafo sobre quién hace las piezas y un time-lapse real de la impresora (`product_images.kind = 'timelapse'`), video corto en bucle silenciado y con carga diferida. Prueba de que se fabrica aquí. Los datos de la impresora, los materiales y los colores no van aquí: salen en las preguntas (decisión 0008).
 6. **Pedidos especiales**: "Sube tu archivo o una foto y te cotizamos". Formulario: archivo STL/3MF/STEP o imagen, descripción, contacto. Crea un `lead` y un job de cotización por volumen (§9.3).
-7. **Preguntas frecuentes**: tiempos, envíos, materiales, cuidados (editables).
+7. **Preguntas frecuentes**: tiempos, envíos, cuidados (editables), más tres respuestas generadas con los datos del taller: materiales, colores e impresora.
 8. **Pie**: WhatsApp, redes, dirección o zona de entrega, políticas.
 
 ### 5.3 Páginas

@@ -5,11 +5,14 @@ import { shopDescriptor, shopName, shopTagline } from "@/lib/store/brand";
 
 import "./globals.css";
 
-const archivo = localFont({
-  src: "./fonts/Archivo-Variable.ttf",
-  variable: "--font-archivo",
+/* Plus Jakarta Sans variable (OFL): una familia para la tienda y el panel. La cursiva repite la del logotipo. */
+const jakarta = localFont({
+  src: [
+    { path: "./fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/PlusJakartaSans-Italic-Variable.woff2", weight: "200 800", style: "italic" },
+  ],
+  variable: "--font-jakarta",
   display: "swap",
-  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-MX" className={`${archivo.variable} h-full antialiased`}>
+    <html lang="es-MX" className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

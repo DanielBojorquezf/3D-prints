@@ -31,7 +31,7 @@ export function LogoMark({ className, tile = false }: { className?: string; tile
   );
 }
 
-/** Nombre con «Craft» en naranja, como en el logotipo. En fondo claro usa el naranja oscuro para que se lea. */
+/** Nombre en cursiva gruesa con «Craft» en naranja, como en el logotipo. En fondo claro usa el naranja oscuro para que se lea. */
 export function Wordmark({
   className,
   onLight = false,
@@ -40,7 +40,7 @@ export function Wordmark({
   onLight?: boolean;
 }) {
   return (
-    <span className={cn("font-bold whitespace-nowrap [font-stretch:112%]", className)}>
+    <span className={cn("font-extrabold italic tracking-[-0.02em] whitespace-nowrap", className)}>
       {shopNameParts.lead}{" "}
       <span className={onLight ? "text-naranja-oscuro" : "text-naranja"}>
         {shopNameParts.accent}

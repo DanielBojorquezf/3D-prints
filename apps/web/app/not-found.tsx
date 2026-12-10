@@ -10,7 +10,7 @@ export default function NotFound() {
         <Link href="/" className="inline-flex rounded-pill">
           <Logo onLight className="text-xl" />
         </Link>
-        <h1 className="display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95]">
+        <h1 className="display text-[clamp(2.5rem,6vw,4rem)]">
           Esta pieza no salió de la impresora
         </h1>
         <p className="max-w-[44ch] text-lg text-pizarra">

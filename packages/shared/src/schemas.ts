@@ -178,6 +178,7 @@ export const contentSchemas = {
     image_url: mediaUrl.default(""),
     image_alt: z.string().trim().max(160).default(""),
     video_url: mediaUrl.default(""),
+    /** Ya no se muestra (decisión 0008): se conserva para leer el contenido guardado con este campo. */
     facts: z.array(factSchema).max(4).default([]),
   }),
   season: z.object({ collection_slug: z.string().trim() }),

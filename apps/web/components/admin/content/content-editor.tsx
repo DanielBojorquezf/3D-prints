@@ -189,7 +189,6 @@ export function ContentEditor({
             {textField("image_url", "Foto del modo alterno", { max: 300, hint: "Ruta que empiece con / o enlace https://. Vacío: usa la foto del primer producto." })}
             {textField("image_alt", "Descripción de la foto o del video", { max: 160 })}
             {textField("video_url", "Time-lapse en video (opcional)", { max: 300, hint: "MP4 corto, sin audio. Tiene prioridad sobre la foto." })}
-            {pairList("facts", "Datos bajo el hero", factFields, 4, "Hasta 4. Solo hechos del taller; nada de reseñas inventadas.")}
           </>
         );
       }
@@ -230,7 +229,10 @@ export function ContentEditor({
               ],
               6,
             )}
-            <FieldHint>Los time-lapses se suben como imágenes de tipo «time-lapse» en cada producto.</FieldHint>
+            <FieldHint>
+              La sección muestra el título, el texto y el time-lapse. Los datos de la impresora y los materiales aparecen en
+              «Preguntas», como respuestas cerradas. Los time-lapses se suben como imágenes de tipo «time-lapse» en cada producto.
+            </FieldHint>
           </>
         );
       case "special_orders":

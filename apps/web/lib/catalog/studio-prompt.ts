@@ -8,9 +8,9 @@ export const studioBasePrompt = [
 ].join(" ");
 
 export const studioBackgrounds = {
-  estudio: "Dark warm charcoal seamless studio background, the same setting as the shop catalog photos.",
+  estudio: "Deep navy blue (#0B1B35) seamless studio background, evenly dark toward the edges, the same setting as the shop catalog photos.",
   escritorio: "The object rests on a pale oak desk. Soft daylight from the side, the room behind it out of focus. It sits on the surface, not floating.",
-  colgado: "The object hangs from a thin black cord against a dark warm charcoal background.",
+  colgado: "The object hangs from a thin black cord against a deep navy blue (#0B1B35) seamless background.",
   pared: "The object is mounted on a light warm plaster wall, with soft daylight.",
 } as const;
 

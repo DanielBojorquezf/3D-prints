@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { NozzleAnimation, PartIllustration, Spool, StepIllustration } from "@/components/store/illustrations";
+import { NozzleAnimation, PartIllustration, StepIllustration } from "@/components/store/illustrations";
 import { LazyVideo } from "@/components/store/lazy-video";
 import { LeadForm } from "@/components/store/lead-form";
 import { FeatureGrid, ProductImage } from "@/components/store/product-card";
@@ -33,8 +33,8 @@ async function Home() {
 
   return (
     <>
-      {sections.map((section) => (
-        <HomeSection key={section} section={section} content={content} />
+      {sections.map((section, index) => (
+        <HomeSection key={section} section={section} content={content} first={index === 0} />
       ))}
     </>
   );
@@ -68,55 +68,82 @@ function SectionHeader({
   );
 }
 
-async function HomeSection({ section, content }: { section: ContentSection; content: StoreContent }) {
+function FaqItem({ question, children }: { question: string; children: React.ReactNode }) {
+  return (
+    <details className="group py-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+        {question}
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-pill border border-marino-3 text-xl text-crema transition-transform group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <div className="mt-3 max-w-[62ch] text-crema-2">{children}</div>
+    </details>
+  );
+}
+
+async function HomeSection({
+  section,
+  content,
+  first,
+}: {
+  section: ContentSection;
+  content: StoreContent;
+  /** La sección que abre la página: si es el hero, la barra de navegación va encima. */
+  first: boolean;
+}) {
   const blocks = content.blocks;
   const swatches = await getCustomerColors(blocks.hero.colors);
 
   switch (section) {
     case "hero": {
       const hero = blocks.hero;
+      const piece = (await getStoreProducts()).find((product) => product.slug === hero.product_slug);
+      const photo = hero.image_url || piece?.image?.url || "/catalogo/adorno-navideno.jpg";
 
+      // Aviso + hero = una pantalla exacta. Si el hero abre la página, la barra va encima de él.
       return (
-        <section className="relative flex min-h-[calc(100svh-7.25rem)] flex-col overflow-hidden bg-marino text-crema">
-          <Link
-            href="/p/adorno-navideno-con-nombre"
-            aria-label="Esfera con nombre"
-            className="relative block h-[48vh] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%]"
+        <section
+          data-overlay-header={first ? "" : undefined}
+          className={`relative isolate flex flex-col overflow-hidden bg-marino text-crema ${
+            first ? "min-h-[calc(100svh-var(--aviso-h))]" : "min-h-[calc(100svh-var(--aviso-h)-var(--nav-h))]"
+          }`}
+        >
+          <div aria-hidden className="blueprint absolute inset-0 -z-10" />
+          <div className="relative h-[min(44svh,80vw)] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%]">
+            <div className="hero-photo absolute inset-0">
+              <Image
+                src={photo}
+                alt={hero.image_alt || piece?.image?.alt || ""}
+                fill
+                priority
+                sizes="(min-width: 1024px) 54vw, 100vw"
+                className="object-cover object-[center_15%] lg:object-top"
+              />
+            </div>
+          </div>
+          <div
+            className={`relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-8 pt-3 lg:pb-16 ${
+              first ? "lg:pt-[calc(var(--nav-h)+2rem)]" : "lg:pt-16"
+            }`}
           >
-            <Image
-              src="/catalogo/adorno-navideno.jpg"
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="object-cover object-[center_30%]"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-marino via-marino/25 to-transparent lg:bg-gradient-to-r lg:from-marino lg:via-marino/50 lg:to-transparent" />
-          </Link>
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pb-10 lg:justify-center lg:pb-16">
-            <div className="max-w-xl lg:max-w-[34rem]">
-              <p className="display text-[clamp(1.2rem,1.8vw,1.6rem)] text-naranja">{shopTagline}</p>
-              <h1 className="display mt-4 max-w-[14ch] text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.98]">{hero.title}</h1>
-              {hero.subtitle ? <p className="mt-5 max-w-[36ch] text-lg text-crema-2">{hero.subtitle}</p> : null}
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-naranja px-6 font-semibold text-marino hover:bg-naranja-vivo">
+            <div className="lg:max-w-[46%]">
+              <p className="font-bold italic text-naranja lg:text-lg">{shopTagline}</p>
+              <h1 className="display mt-3 max-w-[13ch] text-[clamp(2.5rem,5.4vw,5rem)] lg:mt-4">{hero.title}</h1>
+              {hero.subtitle ? <p className="mt-4 max-w-[40ch] text-crema-2 lg:mt-6 lg:text-lg">{hero.subtitle}</p> : null}
+              <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
+                <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-naranja px-7 font-bold text-marino hover:bg-naranja-vivo">
                   Ver el catálogo
                 </Link>
-                <Link href="/#taller" className="inline-flex h-12 items-center rounded-pill border border-crema-2 px-6 font-semibold text-crema hover:border-crema">
-                  Conocer el taller
+                <Link href="/pedidos-especiales" className="inline-flex h-12 items-center rounded-pill border border-white/25 px-7 font-bold text-crema hover:border-crema">
+                  Pedir una pieza a medida
                 </Link>
               </div>
             </div>
           </div>
-          {hero.facts.length > 0 ? (
-            <ul className="relative z-10 grid gap-x-8 gap-y-3 border-t border-white/10 px-5 py-5 text-sm text-crema-2 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-              {hero.facts.map((fact) => (
-                <li key={fact.value}>
-                  <span className="font-semibold text-crema">{fact.value}</span> {fact.label}
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </section>
       );
     }
@@ -135,39 +162,34 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
       const feature = items[0];
       if (!feature) return null;
 
+      const banner = season.heroImage ?? feature.image?.url ?? null;
+
       return (
-        <section id="temporada" aria-labelledby="temporada-titulo" className="overflow-hidden bg-crema text-marino">
-          <div className="relative">
-            <div className="relative h-[46vh] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]">
-              {season.heroImage ? (
-                <ProductImage
-                  url={season.heroImage}
-                  alt=""
-                  sizes="(min-width: 1024px) 56vw, 100vw"
-                  className="object-cover object-center"
-                />
-              ) : feature.image ? (
-                <ProductImage url={feature.image.url} alt="" sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" />
+        <section id="temporada" aria-labelledby="temporada-titulo" className="bg-crema text-marino">
+          <div className="mx-auto max-w-7xl px-5 py-14 md:py-20">
+            <div className="relative isolate overflow-hidden rounded-panel bg-marino text-crema">
+              {banner ? (
+                <div className="relative h-56 w-full sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]">
+                  <ProductImage url={banner} alt="" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-marino to-transparent to-45% lg:bg-gradient-to-r lg:to-55%" />
+                </div>
               ) : null}
-              <span className="absolute inset-0 bg-gradient-to-t from-crema via-crema/30 to-transparent lg:bg-gradient-to-r lg:from-crema lg:via-crema/50 lg:to-transparent" />
-            </div>
-            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-12 lg:min-h-[70vh] lg:py-24">
-              <div className="max-w-xl">
-                <h2 id="temporada-titulo" className="display text-[clamp(2.4rem,5.4vw,4rem)]">
+              <div className="relative px-6 pb-9 pt-2 sm:px-10 lg:flex lg:min-h-[26rem] lg:max-w-[48%] lg:flex-col lg:justify-center lg:py-14">
+                <h2 id="temporada-titulo" className="display text-[clamp(2.5rem,5.4vw,4.25rem)]">
                   {season.name}
                 </h2>
-                <p className="mt-4 max-w-[36ch] text-lg text-marino-3">{season.description}</p>
-                <Link
-                  href={`/temporada/${season.slug}`}
-                  className="mt-6 inline-flex h-12 items-center rounded-pill bg-naranja px-6 font-semibold text-marino hover:bg-naranja-vivo"
-                >
-                  Ver toda la temporada
-                </Link>
+                <p className="mt-4 max-w-[34ch] text-lg text-crema-2">{season.description}</p>
+                <div>
+                  <Link
+                    href={`/temporada/${season.slug}`}
+                    className="mt-7 inline-flex h-12 items-center rounded-pill bg-naranja px-7 font-bold text-marino hover:bg-naranja-vivo"
+                  >
+                    Ver toda la temporada
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="mx-auto max-w-7xl px-5 pb-16 md:pb-24">
-            <FeatureGrid products={items} swatches={swatches} />
+            <FeatureGrid products={items} swatches={swatches} className="mt-10 md:mt-12" />
           </div>
         </section>
       );
@@ -221,25 +243,16 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
       const workshop = blocks.workshop;
       const timelapses = await getTimelapses(1);
       const video = timelapses[0];
+      // Aquí va quién hace las piezas. Impresora, materiales y colores están en «Preguntas».
       return (
         <section id="taller" aria-labelledby="taller-titulo" className="bg-crema text-marino">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:py-24 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>
               <h2 id="taller-titulo" className="display text-[clamp(2.1rem,4.4vw,3.375rem)]">
                 {workshop.title}
               </h2>
               {workshop.body ? (
-                <p className="mt-4 max-w-[54ch] text-lg text-marino-3">{workshop.body}</p>
-              ) : null}
-              {workshop.facts.length > 0 ? (
-                <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8">
-                  {workshop.facts.map((fact) => (
-                    <div key={fact.value} className="border-t-2 border-marino pt-4">
-                      <dt className="text-xl font-semibold [font-stretch:115%]">{fact.value}</dt>
-                      <dd className="mt-1 text-sm text-pizarra">{fact.label}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <p className="mt-4 max-w-[46ch] text-lg text-marino-3">{workshop.body}</p>
               ) : null}
             </div>
             <figure className="overflow-hidden rounded-panel bg-marino p-6 text-crema">
@@ -253,38 +266,9 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
                 <NozzleAnimation />
               )}
               <figcaption className="mt-4 text-sm text-crema-2">
-                {video ? video.alt : "Ilustración: la boquilla deposita una capa de 0.2 mm por pasada. Pronto, time-lapses reales del taller."}
+                {video ? video.alt : "Ilustración: cada pieza se imprime capa por capa. Pronto, time-lapses reales del taller."}
               </figcaption>
             </figure>
-          </div>
-          <div className="border-t border-linea">
-            <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-              <div>
-                <h3 className="text-xl font-semibold">Materiales</h3>
-                <ul className="mt-4 flex flex-col gap-4">
-                  {workshop.materials.map((material) => (
-                    <li key={material.name}>
-                      <p className="font-semibold">{material.name}</p>
-                      <p className="text-marino-3">{material.body}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold">Colores cargados en el taller</h3>
-                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-4">
-                  {swatches.map((swatch) => (
-                    <li key={swatch.hex} className="flex items-center gap-3">
-                      <Spool hex={swatch.hex} />
-                      <span>{swatch.name}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-sm text-pizarra">
-                  Hasta 4 colores en una sola pieza, uno por ranura del AMS.
-                </p>
-              </div>
-            </div>
           </div>
         </section>
       );
@@ -320,8 +304,10 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
       );
     }
 
-    case "faq":
-      if (blocks.faq.items.length === 0) return null;
+    case "faq": {
+      const workshop = blocks.workshop;
+      const technical = workshop.materials.length > 0 || workshop.facts.length > 0 || swatches.length > 0;
+      if (blocks.faq.items.length === 0 && !technical) return null;
       return (
         <section aria-labelledby="faq-titulo" className="bg-marino-2 text-crema">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
@@ -330,23 +316,56 @@ async function HomeSection({ section, content }: { section: ContentSection; cont
             </div>
             <div className="divide-y divide-marino-3 border-y border-marino-3">
               {blocks.faq.items.map((item) => (
-                <details key={item.q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                    {item.q}
-                    <span
-                      aria-hidden
-                      className="grid size-8 shrink-0 place-items-center rounded-pill border border-marino-3 text-xl text-crema transition-transform group-open:rotate-45"
-                    >
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 max-w-[62ch] text-crema-2">{item.a}</p>
-                </details>
+                <FaqItem key={item.q} question={item.q}>
+                  <p>{item.a}</p>
+                </FaqItem>
               ))}
+              {/* Lo técnico del taller vive aquí, cerrado: quien lo busca lo abre. Sale del bloque «Del taller». */}
+              {workshop.materials.length > 0 ? (
+                <FaqItem question="¿Con qué materiales imprimen?">
+                  <ul className="flex flex-col gap-2">
+                    {workshop.materials.map((material) => (
+                      <li key={material.name}>
+                        <span className="font-bold text-crema">{material.name}.</span> {material.body}
+                      </li>
+                    ))}
+                  </ul>
+                </FaqItem>
+              ) : null}
+              {swatches.length > 0 ? (
+                <FaqItem question="¿Qué colores hay?">
+                  <ul className="flex flex-wrap gap-x-5 gap-y-3">
+                    {swatches.map((swatch) => (
+                      <li key={swatch.hex} className="flex items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="size-5 rounded-full border border-white/30"
+                          style={{ backgroundColor: swatch.hex }}
+                        />
+                        {swatch.name}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3">Una pieza puede llevar hasta 4 colores.</p>
+                </FaqItem>
+              ) : null}
+              {workshop.facts.length > 0 ? (
+                <FaqItem question="¿Con qué impresora trabajan?">
+                  <dl className="flex flex-col gap-2">
+                    {workshop.facts.map((fact) => (
+                      <div key={fact.value}>
+                        <dt className="inline font-bold text-crema">{fact.value}</dt>
+                        <dd className="inline">: {fact.label}.</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </FaqItem>
+              ) : null}
             </div>
           </div>
         </section>
       );
+    }
 
     default:
       return null;

@@ -4,7 +4,7 @@ import type { PrintPiece } from "@/components/store/print-stage";
 
 /**
  * Dibujo plano de la pieza para el póster del hero y las imágenes OG (Satori: solo flexbox).
- * Usa la fuente por omisión de next/og: Satori no lee el Archivo variable.
+ * Usa la fuente por omisión de next/og: Satori no lee fuentes variables.
  */
 
 export function inkFor(hex: string) {

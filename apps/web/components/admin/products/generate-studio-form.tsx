@@ -93,7 +93,7 @@ export function GenerateStudioForm({ productId, blocked, onPhoto }: Props) {
         <Label>
           Fondo
           <NativeSelect value={background} onChange={(event) => setBackground(event.target.value as StudioBackground)}>
-            <option value="estudio">Carbón de estudio, como las fotos actuales</option>
+            <option value="estudio">Marino de estudio, como las fotos actuales</option>
             <option value="escritorio">Sobre un escritorio</option>
             <option value="colgado">Colgado de un hilo</option>
             <option value="pared">En una pared clara</option>

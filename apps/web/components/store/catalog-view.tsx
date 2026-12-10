@@ -66,13 +66,13 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
     <div className="mx-auto max-w-6xl px-5 py-10 md:py-14">
       <div className="grid gap-6 border-b border-linea pb-8 md:grid-cols-[1.4fr_1fr] md:items-end">
         <div>
-          <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">
+          <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)]">
             {category ? category.name : "Catálogo"}
           </h1>
           <p className="mt-4 max-w-xl text-lg text-pizarra">
             {category
               ? `${category.name} impresos en nuestro taller. Elige uno listo para enviar o personalízalo con tu nombre y color.`
-              : "Piezas impresas en nuestro taller, en PLA y PETG. Las personalizables se ajustan a tu nombre y color."}
+              : "Piezas impresas en nuestro taller. Las personalizables llevan el nombre y el color que elijas."}
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel bg-linea text-sm">
