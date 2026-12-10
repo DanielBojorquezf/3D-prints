@@ -17,7 +17,8 @@ import { clearCart } from "@/lib/store/cart";
 
 type Line = { id: string; name: string; detail: string; qty: number; totalCents: number };
 
-const inputClass = "h-12 w-full rounded-panel border border-linea bg-blanco px-4 text-grafito aria-[invalid=true]:border-grafito";
+const inputClass =
+  "h-12 w-full rounded-panel border border-linea bg-blanco px-4 text-marino aria-[invalid=true]:border-marino";
 
 function Field({
   label,
@@ -32,7 +33,7 @@ function Field({
       <span className="text-sm font-semibold">{label}</span>
       <input name={name} aria-invalid={error ? true : undefined} aria-describedby={describedBy} className={inputClass} {...props} />
       {error || hint ? (
-        <span id={describedBy} className={`text-sm ${error ? "font-semibold" : "text-acero"}`}>
+        <span id={describedBy} className={`text-sm ${error ? "font-semibold" : "text-pizarra"}`}>
           {error || hint}
         </span>
       ) : null}
@@ -136,18 +137,23 @@ export function CheckoutForm({
           {methods.map((method) => {
             const option = quoteShipping(settings, method, method === "local_delivery" ? zoneId : null, subtotalCents);
             return (
-              <label key={method} className="flex cursor-pointer items-start gap-3 rounded-panel border border-linea bg-blanco p-4 has-[:checked]:border-grafito">
+              <label
+                key={method}
+                className="flex cursor-pointer items-start gap-3 rounded-panel border border-linea bg-blanco p-4 has-[:checked]:border-marino"
+              >
                 <input
                   type="radio"
                   name="shippingMethod"
                   value={method}
                   checked={shippingMethod === method}
                   onChange={() => setShippingMethod(method)}
-                  className="mt-1 size-4 accent-[#2443D6]"
+                  className="mt-1 size-4 accent-naranja"
                 />
                 <span className="flex flex-1 flex-col">
-                  <span className="font-semibold">{settings[method].label || shippingMethodLabels[method]}</span>
-                  <span className="text-sm text-acero">
+                  <span className="font-semibold">
+                    {settings[method].label || shippingMethodLabels[method]}
+                  </span>
+                  <span className="text-sm text-pizarra">
                     {method === "pickup"
                       ? settings.pickup.details || "Sin costo. Te avisamos cuando esté listo."
                       : method === "local_delivery"
@@ -220,19 +226,22 @@ export function CheckoutForm({
             </p>
           ) : null}
           {payments.map((method) => (
-            <label key={method} className="flex cursor-pointer items-center gap-3 rounded-panel border border-linea bg-blanco p-4 has-[:checked]:border-grafito">
+            <label
+              key={method}
+              className="flex cursor-pointer items-center gap-3 rounded-panel border border-linea bg-blanco p-4 has-[:checked]:border-marino"
+            >
               <input
                 type="radio"
                 name="paymentMethod"
                 value={method}
                 checked={paymentMethod === method}
                 onChange={() => setPaymentMethod(method)}
-                className="size-4 accent-[#2443D6]"
+                className="size-4 accent-naranja"
               />
               <span className="font-semibold">{paymentMethodLabels[method]}</span>
             </label>
           ))}
-          <p className="text-sm text-acero">
+          <p className="text-sm text-pizarra">
             {paymentMethod === "card"
               ? "En el siguiente paso escribes los datos de tu tarjeta. Los procesa Mercado Pago; no los guardamos."
               : paymentMethod === "manual"
@@ -253,7 +262,7 @@ export function CheckoutForm({
             <li key={line.id} className="flex justify-between gap-3">
               <span>
                 {line.qty} × {line.name}
-                {line.detail ? <span className="block text-acero">{line.detail}</span> : null}
+                {line.detail ? <span className="block text-pizarra">{line.detail}</span> : null}
               </span>
               <span className="numeric">{formatPesos(line.totalCents)}</span>
             </li>
@@ -276,7 +285,7 @@ export function CheckoutForm({
         <button
           type="submit"
           disabled={pending || blocked || !quote.ok}
-          className="inline-flex h-12 items-center justify-center rounded-pill bg-cobalto px-5 font-semibold text-blanco disabled:opacity-50"
+          className="inline-flex h-12 items-center justify-center rounded-pill bg-naranja px-5 font-semibold text-marino disabled:opacity-50"
         >
           {pending ? "Creando pedido…" : paymentMethod === "card" ? "Continuar al pago con tarjeta" : "Hacer pedido"}
         </button>

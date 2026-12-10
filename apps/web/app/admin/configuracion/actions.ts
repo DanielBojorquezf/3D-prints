@@ -1,6 +1,6 @@
 "use server";
 
-import { aiSettingsSchema, pricingSettingsSchema } from "@impresiones/shared";
+import { aiSettingsSchema, pricingSettingsSchema, withMachineRate } from "@impresiones/shared";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
@@ -27,11 +27,19 @@ async function save(key: "pricing" | "ai", schema: z.ZodTypeAny, value: unknown,
   if (error) return { ok: false, message: `No se guardó: ${error.message}` };
   revalidatePath("/admin/configuracion", "layout");
   revalidatePath("/admin/lab", "layout");
+  revalidatePath("/admin/calculadora");
   return { ok: true, message: done };
 }
 
 export async function savePricingSettingsAction(value: unknown) {
-  return save("pricing", pricingSettingsSchema, value, "Costos guardados. Los precios sugeridos ya usan los valores nuevos.");
+  // La tarifa de máquina no se captura: siempre es desgaste + energía, calculada aquí y no en el navegador.
+  const normalized = pricingSettingsSchema.transform(withMachineRate);
+  return save(
+    "pricing",
+    normalized,
+    value,
+    "Costos guardados. Los precios sugeridos ya usan los valores nuevos.",
+  );
 }
 
 export async function saveAiSettingsAction(value: unknown) {

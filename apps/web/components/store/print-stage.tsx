@@ -23,8 +23,8 @@ type StageProps = {
   reducedMotion: boolean;
   /** Pasos de giro desde los botones (teclado): cada paso son 30°. */
   turn?: number;
-  /** `carbon` deja la pieza flotando sobre el hero oscuro, sin placa blanca. */
-  backdrop?: "white" | "carbon";
+  /** `marino` deja la pieza flotando sobre el hero oscuro, sin placa blanca. */
+  backdrop?: "white" | "marino";
   onReady?: () => void;
 };
 
@@ -106,16 +106,16 @@ function PrintScene({ name, color, textColor, piece, reducedMotion, turn = 0, ba
 
   return (
     <>
-      <color attach="background" args={[backdrop === "carbon" ? "#1B1A19" : "#ffffff"]} />
-      <ambientLight intensity={backdrop === "carbon" ? 0.55 : 0.8} />
-      <directionalLight position={[3.2, 4.5, 2.4]} intensity={backdrop === "carbon" ? 2.2 : 1.7} />
+      <color attach="background" args={[backdrop === "marino" ? "#0B1B35" : "#ffffff"]} />
+      <ambientLight intensity={backdrop === "marino" ? 0.55 : 0.8} />
+      <directionalLight position={[3.2, 4.5, 2.4]} intensity={backdrop === "marino" ? 2.2 : 1.7} />
       <directionalLight position={[-2.5, 2, -1]} intensity={0.45} />
       <group ref={spin} position={[0, -0.12, 0]}>
         <Piece id={piece} color={color} body={body} text={text} name={name} textColor={textColor} />
         {backdrop === "white" ? (
           <mesh position={[0, BOTTOM, 0]}>
             <boxGeometry args={[3.4, 0.06, 2.15]} />
-            <meshStandardMaterial color="#eef1f4" roughness={0.9} />
+            <meshStandardMaterial color="#fbecd5" roughness={0.9} />
           </mesh>
         ) : null}
       </group>

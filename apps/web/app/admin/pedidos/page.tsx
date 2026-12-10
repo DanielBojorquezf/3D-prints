@@ -109,54 +109,63 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ped
         </Button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border">
-        <Table>
-          <TableHeader>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Pedido</TableHead>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Canal</TableHead>
+            <TableHead>Entrega</TableHead>
+            <TableHead className="text-right">Piezas</TableHead>
+            <TableHead className="text-right">Total</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {(orders ?? []).length === 0 ? (
             <TableRow>
-              <TableHead>Pedido</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Canal</TableHead>
-              <TableHead>Entrega</TableHead>
-              <TableHead className="text-right">Piezas</TableHead>
-              <TableHead className="text-right">Total</TableHead>
+              <TableCell colSpan={7} className="text-muted-foreground">
+                No hay pedidos con estos filtros.
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {(orders ?? []).length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-muted-foreground">
-                  No hay pedidos con estos filtros.
-                </TableCell>
-              </TableRow>
-            ) : null}
-            {(orders ?? []).map((order) => (
-              <TableRow key={order.id}>
-                <TableCell>
-                  <Link href={`/admin/pedidos/${order.number}`} className="font-medium underline-offset-2 hover:underline">
-                    {order.number}
-                  </Link>
-                  <p className="text-xs text-muted-foreground">{when.format(new Date(order.created_at))}</p>
-                </TableCell>
-                <TableCell>
-                  {order.contact_name}
-                  {order.guest_email ? <p className="text-xs text-muted-foreground">{order.guest_email}</p> : null}
-                </TableCell>
-                <TableCell>
-                  <span className="flex flex-wrap gap-1">
-                    <OrderStatusBadge status={order.status} />
-                    {order.needs_review ? <Badge variant="destructive">Revisar</Badge> : null}
-                  </span>
-                </TableCell>
-                <TableCell>{channelLabels[order.channel]}</TableCell>
-                <TableCell>{shippingMethodLabels[order.shipping_method]}</TableCell>
-                <TableCell className="text-right tabular-nums">{order.order_items.reduce((total, item) => total + item.qty, 0)}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatPesos(order.total_cents)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ) : null}
+          {(orders ?? []).map((order) => (
+            <TableRow key={order.id}>
+              <TableCell>
+                <Link
+                  href={`/admin/pedidos/${order.number}`}
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  {order.number}
+                </Link>
+                <p className="text-xs text-muted-foreground">
+                  {when.format(new Date(order.created_at))}
+                </p>
+              </TableCell>
+              <TableCell>
+                {order.contact_name}
+                {order.guest_email ? (
+                  <p className="text-xs text-muted-foreground">{order.guest_email}</p>
+                ) : null}
+              </TableCell>
+              <TableCell>
+                <span className="flex flex-wrap gap-1">
+                  <OrderStatusBadge status={order.status} />
+                  {order.needs_review ? <Badge variant="destructive">Revisar</Badge> : null}
+                </span>
+              </TableCell>
+              <TableCell>{channelLabels[order.channel]}</TableCell>
+              <TableCell>{shippingMethodLabels[order.shipping_method]}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {order.order_items.reduce((total, item) => total + item.qty, 0)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatPesos(order.total_cents)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </>
   );
 }

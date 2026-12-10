@@ -1,11 +1,29 @@
 "use client";
 
-import { channelLabels, formatPesos, roundingLabels, roundingModes, salesChannels, type PricingSettings, type RoundingMode } from "@impresiones/shared";
+import {
+  channelLabels,
+  energyCentsPerHour,
+  formatPesos,
+  roundingLabels,
+  roundingModes,
+  salesChannels,
+  withMachineRate,
+  type PricingSettings,
+  type RoundingMode,
+} from "@impresiones/shared";
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import { savePricingSettingsAction, type SettingsResult } from "@/app/admin/configuracion/actions";
 import { Button } from "@/components/admin/ui/button";
-import { Card, CardTitle, FieldHint, Label, NativeSelect } from "@/components/admin/ui/form-controls";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  FieldHint,
+  Label,
+  NativeSelect,
+} from "@/components/admin/ui/form-controls";
 import { Input } from "@/components/admin/ui/input";
 import { computeCost, priceAllChannels } from "@/lib/pricing";
 
@@ -15,14 +33,58 @@ type NumberKey = {
 
 type Field = { key: NumberKey; label: string; hint: string; money?: boolean; step?: number; suffix?: string };
 
-const groups: { title: string; fields: Field[] }[] = [
+const groups: { title: string; fields: Field[]; machine?: boolean }[] = [
   {
-    title: "Máquina y trabajo",
+    title: "Máquina y energía",
+    machine: true,
     fields: [
-      { key: "machine_rate_cents_per_hour", label: "Costo de máquina por hora", hint: "Luz, desgaste de boquilla y cama, mantenimiento y amortización de la P2S.", money: true, suffix: "/h" },
-      { key: "labor_rate_cents_per_min", label: "Costo de trabajo por minuto", hint: "Lo que vale un minuto de tu tiempo preparando, retirando y empacando.", money: true, suffix: "/min" },
-      { key: "default_post_minutes", label: "Minutos de postproceso por pieza", hint: "Retirar soportes, limpiar y empacar. Se usa si el producto no define otro.", step: 1, suffix: "min" },
-      { key: "default_design_minutes", label: "Minutos de diseño por pieza", hint: "Para piezas personalizadas que requieren ajuste manual. Normalmente 0.", step: 1, suffix: "min" },
+      {
+        key: "printer_power_watts",
+        label: "Consumo de la impresora",
+        hint: "Promedio mientras imprime, no el máximo de la etiqueta. Mídelo con un enchufe medidor para afinarlo.",
+        step: 5,
+        suffix: "W",
+      },
+      {
+        key: "electricity_cents_per_kwh",
+        label: "Precio de la luz",
+        hint: "Lo que pagas por kWh según tu recibo de CFE.",
+        money: true,
+        suffix: "/kWh",
+      },
+      {
+        key: "machine_wear_cents_per_hour",
+        label: "Desgaste de máquina por hora",
+        hint: "Boquilla, cama, mantenimiento y amortización de la P2S, sin la luz.",
+        money: true,
+        suffix: "/h",
+      },
+    ],
+  },
+  {
+    title: "Trabajo",
+    fields: [
+      {
+        key: "labor_rate_cents_per_min",
+        label: "Costo de trabajo por minuto",
+        hint: "Lo que vale un minuto de tu tiempo preparando, retirando y empacando.",
+        money: true,
+        suffix: "/min",
+      },
+      {
+        key: "default_post_minutes",
+        label: "Minutos de postproceso por pieza",
+        hint: "Retirar soportes, limpiar y empacar. Se usa si el producto no define otro.",
+        step: 1,
+        suffix: "min",
+      },
+      {
+        key: "default_design_minutes",
+        label: "Minutos de diseño por pieza",
+        hint: "Para piezas personalizadas que requieren ajuste manual. Normalmente 0.",
+        step: 1,
+        suffix: "min",
+      },
     ],
   },
   {
@@ -59,6 +121,9 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
   const [pending, startTransition] = useTransition();
   const setNumber = (key: NumberKey, value: number) => setValues((current) => ({ ...current, [key]: value }));
 
+  // La tarifa de máquina no se captura: es desgaste + energía. El servidor la recalcula igual al guardar.
+  const priced = useMemo(() => withMachineRate(values), [values]);
+
   const preview = useMemo(() => {
     const cost = computeCost(
       {
@@ -70,10 +135,10 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
         })),
         printSeconds: example.printSeconds,
       },
-      values,
+      priced,
     );
-    return { cost, prices: priceAllChannels(cost.costCents, values) };
-  }, [values, filamentCostPerKgCents]);
+    return { cost, prices: priceAllChannels(cost.costCents, priced) };
+  }, [priced, values.default_filament_cost_per_kg_cents, filamentCostPerKgCents]);
 
   return (
     <form
@@ -110,6 +175,16 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
                 </Label>
               ))}
             </div>
+            {group.machine ? (
+              <p className="mt-4 rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground tabular-nums">
+                tarifa de máquina = desgaste + (watts ÷ 1,000) × $/kWh ={" "}
+                {formatPesos(values.machine_wear_cents_per_hour)} +{" "}
+                {formatPesos(Math.round(energyCentsPerHour(values)))} ={" "}
+                <span className="font-semibold text-foreground">
+                  {formatPesos(priced.machine_rate_cents_per_hour)}/h
+                </span>
+              </p>
+            ) : null}
           </Card>
         ))}
         <Card>
@@ -146,17 +221,19 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
         </Card>
       </div>
 
-      <aside className="xl:sticky xl:top-4 xl:self-start">
+      <aside className="xl:sticky xl:top-16 xl:self-start">
         <Card>
-          <CardTitle>Ejemplo en vivo</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Adorno de 2 colores: {example.modelGrams[0]} g + {example.modelGrams[1]} g de pieza, {example.purgeGrams[1]} g de purga, {example.printSeconds / 60} min.
-          </p>
+          <CardHeader
+            title="Ejemplo en vivo"
+            description={`Adorno de 2 colores: ${example.modelGrams[0]} g + ${example.modelGrams[1]} g de pieza, ${example.purgeGrams[1]} g de purga, ${example.printSeconds / 60} min.`}
+          />
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
             <dt>Filamento ({preview.cost.grams.total.toFixed(1)} g)</dt>
             <dd className="text-right">{formatPesos(preview.cost.filamentCents)}</dd>
-            <dt>Máquina</dt>
-            <dd className="text-right">{formatPesos(preview.cost.machineCents)}</dd>
+            <dt>Energía</dt>
+            <dd className="text-right">{formatPesos(preview.cost.energyCents)}</dd>
+            <dt>Desgaste de máquina</dt>
+            <dd className="text-right">{formatPesos(preview.cost.wearCents)}</dd>
             <dt>Trabajo</dt>
             <dd className="text-right">{formatPesos(preview.cost.laborCents)}</dd>
             <dt className="border-t pt-1 font-medium">Costo</dt>
@@ -188,6 +265,13 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
               Deshacer cambios
             </Button>
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Para probar otra pieza sin guardar nada, usa la{" "}
+            <Link href="/admin/calculadora" className="underline underline-offset-2">
+              calculadora
+            </Link>
+            .
+          </p>
           {result ? (
             <div className={`mt-2 text-sm ${result.ok ? "text-muted-foreground" : "text-destructive"}`} role="status">
               <p>{result.message}</p>

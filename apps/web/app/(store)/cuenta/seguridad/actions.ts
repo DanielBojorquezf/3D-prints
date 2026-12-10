@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth";
 import { firstExhausted, rateLimitMessage } from "@/lib/security/rate-limit";
+import { shopName } from "@/lib/store/brand";
 import { createClient } from "@/lib/supabase/server";
 
 export type EnrollResult =
@@ -31,7 +32,7 @@ export async function startTotpEnrollment(): Promise<EnrollResult> {
 
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
-    issuer: "Impresiones",
+    issuer: shopName,
     friendlyName: `App de autenticación ${new Date().toISOString().slice(0, 16).replace("T", " ")}`,
   });
   if (error || !data) {

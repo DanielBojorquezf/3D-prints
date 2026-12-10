@@ -43,7 +43,7 @@ export function DeleteAccountForm({ email }: { email: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-11 rounded-pill bg-grafito px-5 text-blanco disabled:opacity-60"
+          className="h-11 rounded-pill bg-marino px-5 text-blanco disabled:opacity-60"
         >
           {pending ? "Borrando cuenta" : "Borrar mi cuenta"}
         </button>

@@ -32,7 +32,7 @@ export function TotpEnrollment({ next }: { next: string }) {
           type="button"
           disabled={starting}
           onClick={() => startTransition(async () => setEnrollment(await startTotpEnrollment()))}
-          className="h-11 w-fit rounded-pill bg-grafito px-5 text-blanco disabled:opacity-60"
+          className="h-11 w-fit rounded-pill bg-marino px-5 text-blanco disabled:opacity-60"
         >
           {starting ? "Preparando código QR" : "Configurar app de autenticación"}
         </button>
@@ -61,7 +61,7 @@ export function TotpEnrollment({ next }: { next: string }) {
           Escanea el código con Google Authenticator, 1Password, Authy o la app que uses. Si no
           puedes escanear, escribe esta clave:
         </p>
-        <code className="break-all rounded-md bg-placa px-3 py-2 font-mono">
+        <code className="break-all rounded-md bg-crema px-3 py-2 font-mono">
           {enrollment.secret}
         </code>
         <form action={action} className="flex flex-col gap-3">
@@ -82,7 +82,7 @@ export function TotpEnrollment({ next }: { next: string }) {
           <button
             type="submit"
             disabled={pending}
-            className="h-11 w-fit rounded-pill bg-cobalto px-5 text-blanco disabled:opacity-60"
+            className="h-11 w-fit rounded-pill bg-naranja px-5 text-marino disabled:opacity-60"
           >
             {pending ? "Activando" : "Activar verificación"}
           </button>

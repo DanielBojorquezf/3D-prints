@@ -8,7 +8,7 @@ import { getShippingSettings } from "@/lib/orders/settings";
 import { mercadoPagoConfig } from "@/lib/payments/mercadopago";
 import { getCart } from "@/lib/store/cart-server";
 
-export const metadata: Metadata = { title: "Pagar · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Pagar", robots: { index: false } };
 
 async function Checkout() {
   const [cart, settings, user] = await Promise.all([getCart(), getShippingSettings(), getCurrentUser()]);
@@ -16,8 +16,11 @@ async function Checkout() {
   if (cart.lines.length === 0) {
     return (
       <div className="mt-8 flex flex-col items-start gap-4">
-        <p className="text-acero">Tu carrito está vacío.</p>
-        <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-cobalto px-5 text-blanco">
+        <p className="text-pizarra">Tu carrito está vacío.</p>
+        <Link
+          href="/catalogo"
+          className="inline-flex h-12 items-center rounded-pill bg-naranja px-5 text-marino"
+        >
           Ver catálogo
         </Link>
       </div>

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/temporada/[slug]"
   const { slug } = await params;
   const collection = (await getCollections()).find((item) => item.slug === slug);
   return {
-    title: `${collection?.name ?? "Temporada"} · Impresiones`,
+    title: `${collection?.name ?? "Temporada"}`,
     description: collection?.description,
     alternates: { canonical: `/temporada/${slug}` },
   };
@@ -33,7 +33,7 @@ async function Season({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 md:py-14">
-      <div className="grid overflow-hidden rounded-panel bg-grafito text-blanco md:grid-cols-[1fr_1.3fr]">
+      <div className="grid overflow-hidden rounded-panel bg-marino text-blanco md:grid-cols-[1fr_1.3fr]">
         <div className="flex flex-col justify-end gap-4 p-6 md:p-10">
           <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">{collection.name}</h1>
           <p className="max-w-[48ch] text-lg text-linea">{collection.description}</p>
@@ -63,9 +63,9 @@ async function Season({ slug }: { slug: string }) {
         emptyTitle="Esta temporada aún no tiene productos."
         emptyBody="Mientras tanto, revisa lo que ya está listo en el catálogo."
       />
-      <p className="mt-12 text-sm text-acero">
+      <p className="mt-12 text-sm text-pizarra">
         ¿Buscas otra cosa?{" "}
-        <Link href="/catalogo" className="text-grafito underline underline-offset-4">
+        <Link href="/catalogo" className="text-marino underline underline-offset-4">
           Ver todo el catálogo
         </Link>
       </p>

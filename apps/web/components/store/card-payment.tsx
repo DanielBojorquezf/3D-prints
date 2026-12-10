@@ -64,7 +64,7 @@ export function CardPayment({
       .bricks()
       .create("cardPayment", containerId, {
         initialization: { amount: amountCents / 100, payer: { email } },
-        customization: { visual: { style: { customVariables: { baseColor: "#2443D6" } } } },
+        customization: { visual: { style: { customVariables: { baseColor: "#FB7503", buttonTextColor: "#0B1B35" } } } },
         callbacks: {
           onReady: () => setLoading(false),
           onSubmit: async (formData, additionalData) => {
@@ -93,8 +93,12 @@ export function CardPayment({
 
   return (
     <div className="flex flex-col gap-3">
-      <Script src="https://sdk.mercadopago.com/js/v2" strategy="afterInteractive" onReady={() => setSdkReady(true)} />
-      {loading ? <p className="text-sm text-acero">Cargando el formulario de tarjeta…</p> : null}
+      <Script
+        src="https://sdk.mercadopago.com/js/v2"
+        strategy="afterInteractive"
+        onReady={() => setSdkReady(true)}
+      />
+      {loading ? <p className="text-sm text-pizarra">Cargando el formulario de tarjeta…</p> : null}
       <div id={containerId} />
       <p role="status" className="text-sm font-semibold">
         {message}

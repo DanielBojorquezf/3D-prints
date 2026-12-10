@@ -41,14 +41,14 @@ insert into public.collections (name, slug, description, starts_at, ends_at, pri
 
 -- Modelos propios (paramétricos de printlab). Licencia `own`: se pueden vender.
 insert into public.models (name, slug, source_type, license, license_name, author, tags) values
-  ('Llavero con nombre', 'llavero-nombre', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{llavero,nombre,personalizable}'),
-  ('Adorno esfera con nombre', 'adorno-esfera', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{adorno,navidad,personalizable}'),
-  ('Cortador estrella', 'cortador-estrella', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{cortador,galletas}'),
-  ('Litofanía rectangular', 'litofania-rect', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{litofania,foto}'),
-  ('Maceta geométrica', 'maceta-geometrica', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{maceta,decoracion}'),
-  ('Letrero de puerta', 'letrero-puerta', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{letrero,nombre,personalizable}'),
-  ('Set de cortadores navideños', 'cortadores-navidad', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{cortador,navidad}'),
-  ('Soporte para celular', 'soporte-celular', 'parametric', 'own', 'Diseño propio', 'Impresiones', '{escritorio,soporte}');
+  ('Llavero con nombre', 'llavero-nombre', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{llavero,nombre,personalizable}'),
+  ('Adorno esfera con nombre', 'adorno-esfera', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{adorno,navidad,personalizable}'),
+  ('Cortador estrella', 'cortador-estrella', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{cortador,galletas}'),
+  ('Litofanía rectangular', 'litofania-rect', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{litofania,foto}'),
+  ('Maceta geométrica', 'maceta-geometrica', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{maceta,decoracion}'),
+  ('Letrero de puerta', 'letrero-puerta', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{letrero,nombre,personalizable}'),
+  ('Set de cortadores navideños', 'cortadores-navidad', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{cortador,navidad}'),
+  ('Soporte para celular', 'soporte-celular', 'parametric', 'own', 'Diseño propio', 'Eje Z Craft', '{escritorio,soporte}');
 
 -- Modelos de la colección «3MF» de MakerWorld (https://makerworld.com/es/collections/2611164-3mf).
 -- Licencia y autor tomados de cada página el 17 de noviembre de 2026. Ninguno permite vender
@@ -226,7 +226,7 @@ from (values
   ('how', 4, '{"title":"Cómo funciona","steps":[{"title":"Eliges","body":"Un llavero, un adorno o un cortador del catálogo."},{"title":"Personalizas","body":"Escribes el nombre y ves la pieza antes de pagar."},{"title":"Pagas","body":"Tarjeta, OXXO o SPEI. El precio no sube después."},{"title":"Lo recibes","body":"Lo imprimimos y lo recoges o te lo enviamos."}]}'),
   ('special_orders', 5, '{"title":"Pedidos especiales","body":"Sube una foto o describe la pieza. Te cotizamos con el filamento y el tiempo reales."}'),
   ('faq', 6, '{"title":"Preguntas","items":[{"q":"¿Cuánto tarda?","a":"Una pieza chica suele estar lista en 2 días. En Navidad pide con más margen."},{"q":"¿Puedo pagar en OXXO?","a":"Sí. Tarjeta, OXXO y SPEI entran en el checkout."},{"q":"¿El color es el de la pantalla?","a":"La muestra es una aproximación. El filamento real se elige en el taller."},{"q":"¿Hacen envíos?","a":"Sí. Recoges en el taller, entregamos en la zona o enviamos por paquetería."}]}'),
-  ('footer', 7, '{"blurb":"Impresión 3D bajo pedido. Recoges en el taller o te lo enviamos.","whatsapp":"","instagram":"","facebook":""}')
+  ('footer', 7, '{"blurb":"Impresión 3D bajo pedido. Recoges en el taller o te lo enviamos.","whatsapp":"","instagram":"","facebook":"https://www.facebook.com/eje.z.craft"}')
 ) as s(section, sort, content);
 
 -- La sección «Del taller» espera time-lapses reales; queda oculta hasta subirlos.
@@ -234,7 +234,7 @@ insert into public.site_content (section, sort, is_visible, draft, published)
 values ('workshop', 5, false, '{"title":"Del taller"}', '{"title":"Del taller"}');
 
 insert into public.settings (key, value) values
-  ('business', '{"name":"Taller Impreso","timezone":"America/Mexico_City","currency":"MXN"}');
+  ('business', '{"name":"Eje Z Craft","timezone":"America/Mexico_City","currency":"MXN"}');
 
 -- Inventario (F4): filamentos PLA Basic de Bambu Lab, carretes y las 4 ranuras del AMS.
 -- Los saldos se cargan con las funciones del libro mayor para que la conciliación cuadre.

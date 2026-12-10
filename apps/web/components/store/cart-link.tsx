@@ -11,7 +11,7 @@ export function CartLink() {
     <Link href="/carrito" className="inline-flex items-center gap-2">
       Carrito
       {count > 0 ? (
-        <span className="numeric inline-flex min-w-6 justify-center rounded-pill bg-rojo px-2 text-sm text-hueso">
+        <span className="numeric inline-flex min-w-6 justify-center rounded-pill bg-naranja px-2 text-sm text-marino">
           {count}
         </span>
       ) : null}

@@ -1,5 +1,7 @@
 import { describeParams, formatPesos, type OrderEvent } from "@impresiones/shared";
 
+import { shopName } from "../store/brand";
+
 export type OrderEmailData = {
   number: string;
   customerName: string;
@@ -33,7 +35,7 @@ function itemLines(data: OrderEmailData) {
 /** Asunto y cuerpo en texto plano por evento. Pura para poder probarla. */
 export function buildOrderEmail(event: OrderEvent, data: OrderEmailData): { subject: string; text: string } {
   const hello = `Hola ${data.customerName || "cliente"},`;
-  const footer = `\n\nSigue tu pedido aquí: ${data.trackingUrl}\n\nImpresiones · impresión 3D bajo pedido`;
+  const footer = `\n\nSigue tu pedido aquí: ${data.trackingUrl}\n\n${shopName} · impresión 3D bajo pedido`;
   const total = formatPesos(data.totalCents);
 
   switch (event) {

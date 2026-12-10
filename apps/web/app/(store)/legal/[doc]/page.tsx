@@ -16,9 +16,9 @@ const documents = [
 export async function generateMetadata({ params }: PageProps<"/legal/[doc]">): Promise<Metadata> {
   const { doc } = await params;
   const section = legalSlugs[doc];
-  if (!section) return { title: "Documento no encontrado · Impresiones" };
+  if (!section) return { title: "Documento no encontrado" };
   const block = (await getStoreContent()).blocks[section];
-  return { title: `${block.title} · Impresiones`, alternates: { canonical: `/legal/${doc}` } };
+  return { title: `${block.title}`, alternates: { canonical: `/legal/${doc}` } };
 }
 
 async function LegalDocument({ doc }: { doc: string }) {
@@ -34,7 +34,7 @@ async function LegalDocument({ doc }: { doc: string }) {
             key={item.slug}
             href={`/legal/${item.slug}`}
             aria-current={item.slug === doc ? "page" : undefined}
-            className={`rounded-pill px-4 py-2 text-sm ${item.slug === doc ? "bg-grafito text-blanco" : "bg-blanco hover:bg-linea"}`}
+            className={`rounded-pill px-4 py-2 text-sm ${item.slug === doc ? "bg-marino text-blanco" : "bg-blanco hover:bg-linea"}`}
           >
             {item.label}
           </Link>

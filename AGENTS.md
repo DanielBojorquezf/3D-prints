@@ -11,8 +11,8 @@ Somos un negocio de **impresión 3D bajo pedido en México**, con una sola impre
 Nuestra ventaja es usar código e IA para personalizar, cotizar y operar más rápido que la competencia, que cotiza a mano por WhatsApp. Este repo es el sistema que lo hace posible. Tiene tres caras:
 
 1. **Tienda pública (landing):** catálogo, personalizador con vista previa 3D, carrito y pago con tarjeta, OXXO o SPEI. Lo que se muestra se controla desde el admin.
-2. **Admin comercial:** productos, inventario (producto terminado y filamento), pedidos, cola de impresión, ventas, clientes, usuarios y contenido de la landing.
-3. **Lab:** biblioteca de modelos 3D, visor, edición (texto, color, tamaño, parámetros), asistente de IA que edita con lenguaje natural, y cálculo exacto de filamento, tiempo y costo a partir del rebanado real.
+2. **Admin comercial:** productos, inventario (producto terminado y filamento), pedidos, cola de impresión, calculadora de costos, ventas, clientes, usuarios y contenido de la landing.
+3. **Lab:** biblioteca de modelos 3D, visor, edición (texto, color, tamaño, parámetros), asistente de IA que edita con lenguaje natural, y cálculo exacto de filamento, tiempo y costo a partir del rebanado real. **Hoy está oculto en el panel** (`adminFeatures.lab` en `apps/web/lib/admin/features.ts`); sus rutas y su código siguen ahí.
 
 Lo que **no** hace: no envía trabajos a la impresora. Se imprime desde Bambu Studio o Bambu Handy con el 3MF que genera el sistema.
 
@@ -43,11 +43,14 @@ apps/web/
   app/(store)/          tienda pública
   app/(auth)/           login, registro, recuperar contraseña
   app/admin/            panel comercial
-  app/admin/lab/        Lab
+  app/admin/lab/        Lab (oculto por bandera)
+  app/admin/calculadora/ calculadora de costos con fórmulas a la vista
   components/store/     UI de la tienda (diseño propio, sin shadcn)
   components/admin/     UI del admin (shadcn/ui)
+  components/brand/     logotipo compartido por tienda, panel y login
   components/three/     visor, personalizador, animación de capas
-  lib/pricing/          motor de costos (TS puro, sin dependencias)
+  lib/admin/features.ts secciones del panel encendidas o apagadas
+  lib/pricing/          motor de costos y calculadora (TS puro, sin dependencias)
   lib/ai/               herramientas, prompts y evaluaciones del asistente del Lab
 packages/shared/        esquemas Zod, tipos generados de Supabase, enums
 services/worker/        worker Python (depende de printlab por git)
@@ -158,7 +161,10 @@ Si agregas un comando, documéntalo aquí.
 
 La tienda tiene una identidad propia definida en `spec.md` §5.1. Respétala exactamente:
 
-- Tokens: `placa` `#EEF1F4`, `grafito` `#1F2733`, `acero` `#5E6A78`, `linea` `#CDD5DD`, `cobalto` `#2443D6`, `blanco` `#FFFFFF`. Los colores de producto salen de la tabla `filaments`, no de los tokens.
+- Marca: **Eje Z Craft**, lema «Tu imaginación en otra dimensión.» (`apps/web/lib/store/brand.ts`). El logotipo se usa con `Logo`, `LogoMark` y `Wordmark` de `components/brand/logo.tsx`; el isotipo solo va sobre marino (en fondo claro, `tile`).
+- Tokens: `marino` `#0B1B35`, `crema` `#FBECD5`, `naranja` `#FB7503`, `naranja-oscuro` `#A84C06`, `pizarra` `#52607A`, `linea` `#DDCBAF`, `blanco` `#FFFFFF` (`docs/decisiones/0007-sistema-de-diseno.md`). Los colores de producto salen de la tabla `filaments`, no de los tokens.
+- Contraste: sobre `naranja` el texto va en `marino`, nunca en blanco. El naranja de marca no se usa como texto sobre crema o blanco: ahí va `naranja-oscuro` o `marino`. Los errores usan `destructive`.
+- El panel lleva el menú lateral marino y `marino` como color primario; el naranja marca, no acciona. Sus páginas se arman con las primitivas de `components/admin/ui/form-controls.tsx` (`PageHeader`, `Card`, `StatCard`, `EmptyState`, `Meter`).
 - Tipografía: Archivo variable. El display va en `wdth` 125; el cuerpo en `wdth` 100.
 - Lo memorable es el hero: el objeto 3D imprimiéndose capa por capa y el personalizador vivo. Todo lo demás queda sobrio.
 - Prohibido: etiquetas en mayúsculas sobre los títulos, resaltar una palabra del titular en otro color, flechas "→" en botones, numeración 01/02/03 fuera de "Cómo funciona", animaciones de aparición por sección, tarjetas idénticas con sombra gris y cualquier paleta crema con terracota.

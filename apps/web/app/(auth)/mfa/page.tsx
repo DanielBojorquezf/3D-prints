@@ -5,10 +5,11 @@ import { Suspense } from "react";
 
 import { signOut } from "@/app/(auth)/actions";
 import { MfaChallengeForm } from "@/components/auth/auth-forms";
+import { shopName } from "@/lib/store/brand";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Verificación en dos pasos · Impresiones",
+  title: "Verificación en dos pasos",
   robots: { index: false },
 };
 
@@ -33,8 +34,8 @@ async function Challenge({ searchParams }: { searchParams: PageProps<"/mfa">["se
 
   return (
     <>
-      <p className="mt-2 text-acero">
-        Abre tu app de autenticación ({factor.friendly_name || "Impresiones"}) y escribe el código
+      <p className="mt-2 text-pizarra">
+        Abre tu app de autenticación ({factor.friendly_name || shopName}) y escribe el código
         que muestra ahora.
       </p>
       <div className="mt-8">
@@ -58,7 +59,7 @@ export default function MfaPage({ searchParams }: PageProps<"/mfa">) {
   return (
     <>
       <h1 className="display text-3xl">Verificación en dos pasos</h1>
-      <Suspense fallback={<p className="mt-2 text-acero">Revisando tu sesión.</p>}>
+      <Suspense fallback={<p className="mt-2 text-pizarra">Revisando tu sesión.</p>}>
         <Challenge searchParams={searchParams} />
       </Suspense>
     </>

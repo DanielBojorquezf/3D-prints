@@ -9,8 +9,9 @@ import type { PrintPiece } from "@/components/store/print-stage";
 
 export function inkFor(hex: string) {
   const value = Number.parseInt(hex.replace("#", ""), 16);
-  const luminance = (((value >> 16) & 255) * 299 + ((value >> 8) & 255) * 587 + (value & 255) * 114) / 1000;
-  return luminance > 170 ? "#1F2733" : "#FFFFFF";
+  const luminance =
+    (((value >> 16) & 255) * 299 + ((value >> 8) & 255) * 587 + (value & 255) * 114) / 1000;
+  return luminance > 170 ? "#0B1B35" : "#FFFFFF";
 }
 
 function shade(hex: string, factor: number) {
@@ -92,7 +93,7 @@ export function PosterPiece({ piece, text, color, scale = 1 }: { piece: PrintPie
   );
 }
 
-/** Placa de impresión: la base fría `placa` con su textura de capas. */
+/** Placa de impresión: la base `crema` con su textura de capas. */
 export function PosterPlate({ width, height }: { width: number; height: number }) {
   return (
     <div
@@ -103,7 +104,7 @@ export function PosterPlate({ width, height }: { width: number; height: number }
         bottom: Math.round(height * 0.1),
         height: Math.round(height * 0.1),
         borderRadius: 999,
-        backgroundColor: "#EEF1F4",
+        backgroundColor: "#FBECD5",
       }}
     />
   );

@@ -2,7 +2,8 @@ import { formatPesos } from "@impresiones/shared";
 import Link from "next/link";
 
 import { Badge } from "@/components/admin/ui/badge";
-import { Card, CardTitle } from "@/components/admin/ui/form-controls";
+import { Card, CardHeader } from "@/components/admin/ui/form-controls";
+import { adminFeatures } from "@/lib/admin/features";
 import { loadFilaments } from "@/lib/lab/data";
 import { costFromSlice } from "@/lib/lab/cost";
 import { parseGramsBySlot } from "@/lib/lab/slice";
@@ -59,11 +60,11 @@ export async function MarginPanel({ productId }: { productId: string }) {
 
   return (
     <Card className="mt-4">
-      <CardTitle>Margen por variante</CardTitle>
-      <p className="mt-1 mb-3 text-sm text-muted-foreground">
-        Precio publicado contra el costo del rebanado de referencia (canal web, margen objetivo {pricing.margin_pct}%). Solo lo ven owner, admin y lab.
-      </p>
-      <div className="overflow-x-auto">
+      <CardHeader
+        title="Margen por variante"
+        description={`Precio publicado contra el costo del rebanado de referencia (canal web, margen objetivo ${pricing.margin_pct}%). Solo lo ven owner, admin y lab.`}
+      />
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm tabular-nums">
           <thead className="text-xs text-muted-foreground">
             <tr>
@@ -97,7 +98,14 @@ export async function MarginPanel({ productId }: { productId: string }) {
                   </>
                 ) : (
                   <td colSpan={4} className="py-1.5 text-xs text-muted-foreground">
-                    {variant.model_version_id && variant.model_versions?.model_id ? (
+                    {!adminFeatures.lab ? (
+                      <>
+                        Sin costo de referencia.{" "}
+                        <Link href="/admin/calculadora" className="underline">
+                          Calcula el costo de la pieza
+                        </Link>
+                      </>
+                    ) : variant.model_version_id && variant.model_versions?.model_id ? (
                       <>
                         Sin rebanado.{" "}
                         <Link href={`/admin/lab/${variant.model_versions.model_id}?v=${variant.model_version_id}`} className="underline">

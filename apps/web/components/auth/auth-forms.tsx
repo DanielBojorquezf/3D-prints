@@ -40,7 +40,7 @@ function Field({
         aria-invalid={error ? true : undefined}
         className="h-11 rounded-md border border-linea bg-blanco px-3 text-base"
       />
-      {error ? <span className="text-acero">{error}</span> : null}
+      {error ? <span className="text-pizarra">{error}</span> : null}
     </label>
   );
 }
@@ -50,7 +50,7 @@ function Submit({ pending, idle, busy }: { pending: boolean; idle: string; busy:
     <button
       type="submit"
       disabled={pending}
-      className="mt-2 inline-flex h-12 items-center justify-center rounded-pill bg-cobalto px-5 text-blanco disabled:opacity-60"
+      className="mt-2 inline-flex h-12 items-center justify-center rounded-pill bg-naranja px-5 text-marino disabled:opacity-60"
     >
       {pending ? busy : idle}
     </button>
@@ -79,7 +79,7 @@ export function GoogleButton({ next, enabled }: { next: string; enabled: boolean
         {pending ? "Abriendo Google" : "Entrar con Google"}
       </button>
       {enabled ? null : (
-        <p id="google-estado" className="text-sm text-acero">
+        <p id="google-estado" className="text-sm text-pizarra">
           Entrar con Google aún no está activado. Usa tu correo mientras tanto.
         </p>
       )}
@@ -107,7 +107,7 @@ export function MfaChallengeForm({ factorId, next }: { factorId: string; next: s
           className="h-11 rounded-md border border-linea bg-blanco px-3 text-base tracking-[0.3em]"
         />
         {state.fieldErrors?.code ? (
-          <span className="text-acero">{state.fieldErrors.code}</span>
+          <span className="text-pizarra">{state.fieldErrors.code}</span>
         ) : null}
       </label>
       <Submit pending={pending} idle="Verificar código" busy="Verificando código" />
@@ -146,7 +146,7 @@ export function LoginForm({ next, linkError }: { next: string; linkError: boolea
             role="tab"
             aria-selected={mode === value}
             onClick={() => setMode(value)}
-            className={`h-10 rounded-pill ${mode === value ? "bg-grafito text-blanco" : ""}`}
+            className={`h-10 rounded-pill ${mode === value ? "bg-marino text-blanco" : ""}`}
           >
             {label}
           </button>

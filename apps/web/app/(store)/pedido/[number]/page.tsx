@@ -18,7 +18,7 @@ import { getShippingSettings } from "@/lib/orders/settings";
 import { mercadoPagoConfig } from "@/lib/payments/mercadopago";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Tu pedido · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
 
 type Tracking = {
   id: string;
@@ -88,8 +88,9 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
     return (
       <div className="flex flex-col items-start gap-4">
         <h1 className="display text-4xl">No encontramos el pedido</h1>
-        <p className="max-w-[52ch] text-acero">
-          Abre el enlace que te mandamos por correo; incluye una clave para ver tu pedido. Si tienes cuenta, también lo ves en{" "}
+        <p className="max-w-[52ch] text-pizarra">
+          Abre el enlace que te mandamos por correo; incluye una clave para ver tu pedido. Si tienes
+          cuenta, también lo ves en{" "}
           <Link href="/cuenta/pedidos" className="underline">
             tus pedidos
           </Link>
@@ -110,9 +111,9 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
     <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
       <div className="flex flex-col gap-8">
         <div>
-          <p className="numeric text-acero">Pedido {order.number}</p>
+          <p className="numeric text-pizarra">Pedido {order.number}</p>
           <h1 className="display mt-1 text-4xl">{order.status_label}</h1>
-          <p className="mt-2 text-acero">Hecho el {when.format(new Date(order.created_at))}.</p>
+          <p className="mt-2 text-pizarra">Hecho el {when.format(new Date(order.created_at))}.</p>
         </div>
 
         {current >= 0 ? (
@@ -120,7 +121,10 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
             {steps.map((step) => {
               const done = rank[step] <= current;
               return (
-                <li key={step} className={`border-t-4 pt-2 text-sm ${done ? "border-cobalto" : "border-linea text-acero"}`}>
+                <li
+                  key={step}
+                  className={`border-t-4 pt-2 text-sm ${done ? "border-naranja" : "border-linea text-pizarra"}`}
+                >
                   {stepLabels[step]}
                   {done ? <span className="sr-only"> (hecho)</span> : null}
                 </li>
@@ -139,7 +143,10 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
           <section className="flex flex-col gap-4 rounded-panel bg-blanco p-5">
             <h2 className="text-xl font-semibold">Paga tu pedido</h2>
             {order.expires_at ? (
-              <p className="text-sm text-acero">Tienes hasta el {when.format(new Date(order.expires_at))}; después se cancela y liberamos las piezas.</p>
+              <p className="text-sm text-pizarra">
+                Tienes hasta el {when.format(new Date(order.expires_at))}; después se cancela y
+                liberamos las piezas.
+              </p>
             ) : null}
             {order.payment_method === "card" ? (
               mp.configured ? (
@@ -163,11 +170,20 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
                   </p>
                   {ticket.reference ? <p className="numeric text-2xl font-semibold">{ticket.reference}</p> : null}
                   {ticket.ticket_url ? (
-                    <a href={ticket.ticket_url} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center rounded-pill bg-cobalto px-5 font-semibold text-blanco">
-                      {order.payment_method === "oxxo" ? "Ver ficha de OXXO" : "Ver datos de transferencia"}
+                    <a
+                      href={ticket.ticket_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-12 items-center rounded-pill bg-naranja px-5 font-semibold text-marino"
+                    >
+                      {order.payment_method === "oxxo"
+                        ? "Ver ficha de OXXO"
+                        : "Ver datos de transferencia"}
                     </a>
                   ) : null}
-                  <p className="text-sm text-acero">El pago se confirma solo; te avisamos por correo.</p>
+                  <p className="text-sm text-pizarra">
+                    El pago se confirma solo; te avisamos por correo.
+                  </p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -188,7 +204,7 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
               <li key={index} className="flex justify-between gap-4 py-3">
                 <span>
                   {item.qty} × {item.product_name}
-                  <span className="block text-sm text-acero">
+                  <span className="block text-sm text-pizarra">
                     {[item.variant_name, describeParams(item.params)].filter(Boolean).join(" · ")}
                   </span>
                 </span>
@@ -222,20 +238,26 @@ async function OrderTracking({ params, searchParams }: PageProps<"/pedido/[numbe
         </dl>
         <div className="border-t border-linea pt-4 text-sm">
           <p className="font-semibold">Entrega</p>
-          <p className="text-acero">{shippingMethodLabels[order.shipping_method]}</p>
-          {order.tracking_code ? <p className="mt-1">Guía: <span className="numeric">{order.tracking_code}</span></p> : null}
+          <p className="text-pizarra">{shippingMethodLabels[order.shipping_method]}</p>
+          {order.tracking_code ? (
+            <p className="mt-1">
+              Guía: <span className="numeric">{order.tracking_code}</span>
+            </p>
+          ) : null}
         </div>
         {order.payment_method ? (
           <div className="border-t border-linea pt-4 text-sm">
             <p className="font-semibold">Pago</p>
-            <p className="text-acero">{paymentMethodLabels[order.payment_method]}</p>
-            {order.paid_at ? <p className="mt-1">Pagado el {when.format(new Date(order.paid_at))}</p> : null}
+            <p className="text-pizarra">{paymentMethodLabels[order.payment_method]}</p>
+            {order.paid_at ? (
+              <p className="mt-1">Pagado el {when.format(new Date(order.paid_at))}</p>
+            ) : null}
           </div>
         ) : null}
         {order.events.length > 0 ? (
           <div className="border-t border-linea pt-4 text-sm">
             <p className="font-semibold">Historial</p>
-            <ul className="mt-2 flex flex-col gap-1 text-acero">
+            <ul className="mt-2 flex flex-col gap-1 text-pizarra">
               {order.events.map((event, index) => (
                 <li key={index}>
                   {when.format(new Date(event.created_at))} · {event.label}

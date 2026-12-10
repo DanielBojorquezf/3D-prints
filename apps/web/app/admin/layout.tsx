@@ -12,10 +12,13 @@ async function AdminFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** La clase `admin` activa la densidad, el foco y los bordes del panel (ver `html:has(.admin)` en globals.css). */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<p className="p-6 text-acero">Cargando el panel.</p>}>
-      <AdminFrame>{children}</AdminFrame>
-    </Suspense>
+    <div className="admin">
+      <Suspense fallback={<p className="p-6 text-sidebar-foreground/70">Cargando el panel.</p>}>
+        <AdminFrame>{children}</AdminFrame>
+      </Suspense>
+    </div>
   );
 }

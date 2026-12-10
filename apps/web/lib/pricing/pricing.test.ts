@@ -91,6 +91,127 @@ describe("computeCost (§9.2)", () => {
   });
 });
 
+describe("computeCost: energía, desgaste y extras", () => {
+  const oneSlot = (grams: number) => [
+    { slot: 1, modelGrams: grams, purgeGrams: 0, costPerKgCents: 40000 },
+  ];
+  const cases: {
+    name: string;
+    input: CostInput;
+    settings: PricingSettings;
+    expected: {
+      machineCents: number;
+      energyCents: number;
+      wearCents: number;
+      extrasCents: number;
+      costCents: number;
+    };
+  }[] = [
+    {
+      name: "1 h con los valores de fábrica: 150 W a $3.00/kWh son 45 centavos de luz",
+      input: { slots: oneSlot(10), printSeconds: 3600 },
+      settings,
+      expected: {
+        machineCents: 1000,
+        energyCents: 45,
+        wearCents: 955,
+        extrasCents: 0,
+        costCents: 2932,
+      },
+    },
+    {
+      name: "5 h: la luz crece con las horas y la máquina sigue siendo horas × tarifa",
+      input: { slots: oneSlot(10), printSeconds: 18000 },
+      settings,
+      expected: {
+        machineCents: 5000,
+        energyCents: 225,
+        wearCents: 4775,
+        extrasCents: 0,
+        costCents: 6932,
+      },
+    },
+    {
+      name: "impresora de 1 kW con luz cara",
+      input: { slots: oneSlot(10), printSeconds: 7200 },
+      settings: {
+        ...settings,
+        printer_power_watts: 1000,
+        electricity_cents_per_kwh: 650,
+        machine_wear_cents_per_hour: 350,
+        machine_rate_cents_per_hour: 1000,
+      },
+      expected: {
+        machineCents: 2000,
+        energyCents: 1300,
+        wearCents: 700,
+        extrasCents: 0,
+        costCents: 3932,
+      },
+    },
+    {
+      name: "los extras se suman al costo y no tocan los demás renglones",
+      input: { slots: oneSlot(10), printSeconds: 3600, extrasCentsPerUnit: 1250 },
+      settings,
+      expected: {
+        machineCents: 1000,
+        energyCents: 45,
+        wearCents: 955,
+        extrasCents: 1250,
+        costCents: 4182,
+      },
+    },
+    {
+      name: "extras negativos se ignoran",
+      input: { slots: oneSlot(10), printSeconds: 3600, extrasCentsPerUnit: -500 },
+      settings,
+      expected: {
+        machineCents: 1000,
+        energyCents: 45,
+        wearCents: 955,
+        extrasCents: 0,
+        costCents: 2932,
+      },
+    },
+    {
+      name: "si la tarifa guardada es menor que la luz, la luz no pasa del total de máquina",
+      input: { slots: oneSlot(10), printSeconds: 3600 },
+      settings: { ...settings, machine_rate_cents_per_hour: 30, machine_wear_cents_per_hour: 0 },
+      expected: {
+        machineCents: 30,
+        energyCents: 30,
+        wearCents: 0,
+        extrasCents: 0,
+        costCents: 1962,
+      },
+    },
+    {
+      name: "sin tarifa de máquina no hay luz ni desgaste",
+      input: { slots: oneSlot(10), printSeconds: 3600 },
+      settings: pricePerGram,
+      expected: { machineCents: 0, energyCents: 0, wearCents: 0, extrasCents: 0, costCents: 400 },
+    },
+  ];
+
+  it.each(cases)("$name", ({ input, settings: config, expected }) => {
+    const result = computeCost(input, config);
+    expect({
+      machineCents: result.machineCents,
+      energyCents: result.energyCents,
+      wearCents: result.wearCents,
+      extrasCents: result.extrasCents,
+      costCents: result.costCents,
+    }).toEqual(expected);
+  });
+
+  it("energía + desgaste siempre es el renglón de máquina", () => {
+    for (const seconds of [1, 59, 600, 3599, 3600, 12_345, 86_400]) {
+      const result = computeCost({ slots: oneSlot(1), printSeconds: seconds }, settings);
+      expect(result.energyCents + result.wearCents).toBe(result.machineCents);
+    }
+  });
+});
+
 describe("roundPrice", () => {
   const cases: [number, RoundingMode, number][] = [
     [18234, "to_9", 18900],

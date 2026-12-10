@@ -30,49 +30,65 @@ export default async function MovementsPage() {
 
   return (
     <>
-      <PageHeader title="Movimientos" description="Libro mayor del inventario: los últimos 200 cambios, del más reciente al más antiguo." />
-      <div className="overflow-x-auto rounded-xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Fecha</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Artículo</TableHead>
-              <TableHead className="text-right">Piezas</TableHead>
-              <TableHead className="text-right">Apartadas</TableHead>
-              <TableHead className="text-right">Gramos</TableHead>
-              <TableHead>Nota</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {(data ?? []).map((movement) => {
-              const stock = movement.stock_items;
-              const spool = movement.spools?.filaments;
-              const params = (stock?.params ?? {}) as { colorName?: string };
-              return (
-                <TableRow key={movement.id}>
-                  <TableCell className="whitespace-nowrap">{when.format(new Date(movement.created_at))}</TableCell>
-                  <TableCell>{movementKindLabels[movement.kind as MovementKind]}</TableCell>
-                  <TableCell>
-                    {stock
-                      ? [stock.variants?.sku, stock.variants?.products?.name, params.colorName].filter(Boolean).join(" · ")
-                      : spool
-                        ? `Carrete ${spool.material} ${spool.color_name}`
-                        : ""}
-                    {movement.order_id && orderNumber.get(movement.order_id) ? (
-                      <span className="text-xs text-muted-foreground"> · {orderNumber.get(movement.order_id)}</span>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{movement.qty ? signed(movement.qty) : ""}</TableCell>
-                  <TableCell className="text-right tabular-nums">{movement.reserved_qty ? signed(movement.reserved_qty) : ""}</TableCell>
-                  <TableCell className="text-right tabular-nums">{Number(movement.grams) ? signed(Number(movement.grams)) : ""}</TableCell>
-                  <TableCell className="max-w-[28ch] truncate text-muted-foreground">{movement.note}</TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+      <PageHeader
+        title="Movimientos"
+        description="Libro mayor del inventario: los últimos 200 cambios, del más reciente al más antiguo."
+      />
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Fecha</TableHead>
+            <TableHead>Tipo</TableHead>
+            <TableHead>Artículo</TableHead>
+            <TableHead className="text-right">Piezas</TableHead>
+            <TableHead className="text-right">Apartadas</TableHead>
+            <TableHead className="text-right">Gramos</TableHead>
+            <TableHead>Nota</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {(data ?? []).map((movement) => {
+            const stock = movement.stock_items;
+            const spool = movement.spools?.filaments;
+            const params = (stock?.params ?? {}) as { colorName?: string };
+            return (
+              <TableRow key={movement.id}>
+                <TableCell className="whitespace-nowrap">
+                  {when.format(new Date(movement.created_at))}
+                </TableCell>
+                <TableCell>{movementKindLabels[movement.kind as MovementKind]}</TableCell>
+                <TableCell>
+                  {stock
+                    ? [stock.variants?.sku, stock.variants?.products?.name, params.colorName]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : spool
+                      ? `Carrete ${spool.material} ${spool.color_name}`
+                      : ""}
+                  {movement.order_id && orderNumber.get(movement.order_id) ? (
+                    <span className="text-xs text-muted-foreground">
+                      {" "}
+                      · {orderNumber.get(movement.order_id)}
+                    </span>
+                  ) : null}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {movement.qty ? signed(movement.qty) : ""}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {movement.reserved_qty ? signed(movement.reserved_qty) : ""}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {Number(movement.grams) ? signed(Number(movement.grams)) : ""}
+                </TableCell>
+                <TableCell className="max-w-[28ch] truncate text-muted-foreground">
+                  {movement.note}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
     </>
   );
 }

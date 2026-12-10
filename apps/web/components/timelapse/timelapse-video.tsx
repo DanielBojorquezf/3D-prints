@@ -17,9 +17,9 @@ export function TimelapseVideo({
         playsInline
         preload="metadata"
         aria-label={alt}
-        className="h-full w-full rounded-photo border border-linea bg-grafito object-cover"
+        className="h-full w-full rounded-photo border border-linea bg-marino object-cover"
       />
-      <figcaption className="mt-2 text-sm text-acero">{alt}</figcaption>
+      <figcaption className="mt-2 text-sm text-pizarra">{alt}</figcaption>
     </figure>
   );
 }

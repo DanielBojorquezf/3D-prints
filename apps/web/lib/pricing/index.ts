@@ -2,7 +2,12 @@
  * Motor de costos y precios (spec §9.2). TypeScript puro: sin I/O, sin fechas, sin aleatoriedad.
  * Todo en centavos enteros; los gramos y segundos entran como números.
  */
-import type { PricingSettings, RoundingMode, SalesChannel } from "@impresiones/shared";
+import {
+  energyCentsPerHour,
+  type PricingSettings,
+  type RoundingMode,
+  type SalesChannel,
+} from "@impresiones/shared";
 
 export type SlotUsage = {
   slot: number;
@@ -17,13 +22,21 @@ export type CostInput = {
   designMinutes?: number;
   postMinutes?: number;
   licenseCentsPerUnit?: number;
+  /** Empaque, herrajes (argollas, imanes), consumibles y cualquier otro gasto directo de la pieza. */
+  extrasCentsPerUnit?: number;
 };
 
 export type CostBreakdown = {
   filamentCents: number;
+  /** Horas × tarifa de máquina. Es la suma de `energyCents` y `wearCents`. */
   machineCents: number;
+  /** Parte de la máquina que es luz: horas × kW × precio del kWh. */
+  energyCents: number;
+  /** Resto de la máquina: desgaste, mantenimiento y amortización. */
+  wearCents: number;
   laborCents: number;
   licenseCents: number;
+  extrasCents: number;
   costCents: number;
   grams: { model: number; purge: number; waste: number; total: number };
   slots: (SlotUsage & { costCents: number })[];
@@ -41,7 +54,14 @@ export type PriceQuote = {
 
 const nonNegative = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
-/** Costo de una pieza. Los minutos de diseño y postproceso usan los de configuración si no se pasan. */
+/**
+ * Costo de una pieza. Los minutos de diseño y postproceso usan los de configuración si no se pasan.
+ *
+ *   material = Σ (pieza g + purga g) × $/kg ÷ 1000 × (1 + merma)
+ *   máquina  = horas × tarifa de máquina   (= energía + desgaste)
+ *   trabajo  = (min de diseño + min de postproceso) × $/min
+ *   costo    = material + máquina + trabajo + licencia + extras
+ */
 export function computeCost(input: CostInput, settings: PricingSettings): CostBreakdown {
   const wasteFactor = 1 + settings.waste_pct / 100;
   const slots = input.slots.map((slot) => {
@@ -53,19 +73,31 @@ export function computeCost(input: CostInput, settings: PricingSettings): CostBr
   const waste = (model + purge) * (settings.waste_pct / 100);
 
   const filamentCents = slots.reduce((sum, slot) => sum + slot.costCents, 0);
-  const machineCents = Math.round((nonNegative(input.printSeconds) / 3600) * settings.machine_rate_cents_per_hour);
+  const hours = nonNegative(input.printSeconds) / 3600;
+  const machineCents = Math.round(hours * settings.machine_rate_cents_per_hour);
+  // La tarifa de máquina manda (la comparten SQL y el worker); la luz es la parte de ese total que se explica con watts y kWh.
+  const energyCents = Math.min(machineCents, Math.round(hours * energyCentsPerHour(settings)));
   const minutes =
     nonNegative(input.designMinutes ?? settings.default_design_minutes) + nonNegative(input.postMinutes ?? settings.default_post_minutes);
   const laborCents = Math.round(minutes * settings.labor_rate_cents_per_min);
   const licenseCents = Math.round(nonNegative(input.licenseCentsPerUnit ?? 0));
+  const extrasCents = Math.round(nonNegative(input.extrasCentsPerUnit ?? 0));
 
   return {
     filamentCents,
     machineCents,
+    energyCents,
+    wearCents: machineCents - energyCents,
     laborCents,
     licenseCents,
-    costCents: filamentCents + machineCents + laborCents + licenseCents,
-    grams: { model: round2(model), purge: round2(purge), waste: round2(waste), total: round2(model + purge + waste) },
+    extrasCents,
+    costCents: filamentCents + machineCents + laborCents + licenseCents + extrasCents,
+    grams: {
+      model: round2(model),
+      purge: round2(purge),
+      waste: round2(waste),
+      total: round2(model + purge + waste),
+    },
     slots,
   };
 }

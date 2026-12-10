@@ -7,7 +7,7 @@ import { getCategories } from "@/lib/store/data";
 export async function generateMetadata({ params }: PageProps<"/catalogo/[categoria]">): Promise<Metadata> {
   const { categoria } = await params;
   const category = (await getCategories()).find((item) => item.slug === categoria);
-  return { title: `${category?.name ?? "Catálogo"} · Impresiones` };
+  return { title: `${category?.name ?? "Catálogo"}` };
 }
 
 export default function CategoryPage({ params, searchParams }: PageProps<"/catalogo/[categoria]">) {

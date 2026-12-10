@@ -16,14 +16,21 @@ export function CartView() {
     return (
       <div className="mt-8 flex flex-col items-start gap-4 rounded-panel bg-blanco p-6 md:p-10">
         <p className="display text-2xl">Tu carrito está vacío</p>
-        <p className="max-w-[44ch] text-acero">
-          Elige una pieza del catálogo o personaliza un llavero con tu nombre desde la página de inicio.
+        <p className="max-w-[44ch] text-pizarra">
+          Elige una pieza del catálogo o personaliza un llavero con tu nombre desde la página de
+          inicio.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-cobalto px-5 font-semibold text-blanco hover:bg-grafito">
+          <Link
+            href="/catalogo"
+            className="inline-flex h-12 items-center rounded-pill bg-naranja px-5 font-semibold text-marino hover:bg-naranja-vivo"
+          >
             Ver catálogo
           </Link>
-          <Link href="/" className="inline-flex h-12 items-center rounded-pill border border-grafito px-5 font-semibold">
+          <Link
+            href="/"
+            className="inline-flex h-12 items-center rounded-pill border border-marino px-5 font-semibold"
+          >
             Personalizar un llavero
           </Link>
         </div>
@@ -40,8 +47,10 @@ export function CartView() {
               <Link href={`/p/${item.productSlug}`} className="font-semibold">
                 {item.productName}
               </Link>
-              <p className="text-sm text-acero">
-                {[item.variantName, item.text ? `"${item.text}"` : null, item.colorName].filter(Boolean).join(" · ")}
+              <p className="text-sm text-pizarra">
+                {[item.variantName, item.text ? `"${item.text}"` : null, item.colorName]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               {!item.available ? (
                 <p className="text-sm">Este producto ya no está a la venta. Quítalo para continuar.</p>
@@ -75,15 +84,18 @@ export function CartView() {
           <span>Subtotal</span>
           <span className="numeric">{formatPesos(subtotal)}</span>
         </div>
-        <p className="text-sm text-acero">El envío se calcula al elegir cómo lo recibes.</p>
+        <p className="text-sm text-pizarra">El envío se calcula al elegir cómo lo recibes.</p>
         {blocked ? (
           <p className="text-sm">Quita los productos que ya no están a la venta para continuar.</p>
         ) : (
-          <Link href="/checkout" className="inline-flex h-12 items-center justify-center rounded-pill bg-cobalto px-5 text-blanco">
+          <Link
+            href="/checkout"
+            className="inline-flex h-12 items-center justify-center rounded-pill bg-naranja px-5 text-marino"
+          >
             Continuar al pago
           </Link>
         )}
-        <p className="text-sm text-acero">Tarjeta, OXXO o SPEI.</p>
+        <p className="text-sm text-pizarra">Tarjeta, OXXO o SPEI.</p>
       </aside>
     </div>
   );

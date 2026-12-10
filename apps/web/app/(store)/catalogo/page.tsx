@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CatalogFallback, CatalogView, readCatalogSearch } from "@/components/store/catalog-view";
 
 export const metadata: Metadata = {
-  title: "Catálogo · Impresiones",
+  title: "Catálogo",
   description: "Llaveros, adornos, cortadores y regalos impresos en 3D bajo pedido en México.",
 };
 

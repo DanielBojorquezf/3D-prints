@@ -69,7 +69,7 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
           <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">
             {category ? category.name : "Catálogo"}
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-acero">
+          <p className="mt-4 max-w-xl text-lg text-pizarra">
             {category
               ? `${category.name} impresos en nuestro taller. Elige uno listo para enviar o personalízalo con tu nombre y color.`
               : "Piezas impresas en nuestro taller, en PLA y PETG. Las personalizables se ajustan a tu nombre y color."}
@@ -77,11 +77,11 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
         </div>
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel bg-linea text-sm">
           <div className="bg-blanco p-4">
-            <dt className="text-acero">Productos</dt>
+            <dt className="text-pizarra">Productos</dt>
             <dd className="display mt-1 text-2xl">{inCategory.length}</dd>
           </div>
           <div className="bg-blanco p-4">
-            <dt className="text-acero">Personalizables</dt>
+            <dt className="text-pizarra">Personalizables</dt>
             <dd className="display mt-1 text-2xl">{customizable}</dd>
           </div>
         </dl>
@@ -91,7 +91,7 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
         <Link
           href="/catalogo"
           aria-current={!category ? "page" : undefined}
-          className={`shrink-0 rounded-pill px-4 py-2 text-sm ${!category ? "bg-grafito text-blanco" : "bg-blanco"}`}
+          className={`shrink-0 rounded-pill px-4 py-2 text-sm ${!category ? "bg-marino text-blanco" : "bg-blanco"}`}
         >
           Todo
         </Link>
@@ -101,7 +101,7 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
             href={`/catalogo/${item.slug}`}
             aria-current={item.slug === category?.slug ? "page" : undefined}
             className={`shrink-0 rounded-pill px-4 py-2 text-sm ${
-              item.slug === category?.slug ? "bg-grafito text-blanco" : "bg-blanco"
+              item.slug === category?.slug ? "bg-marino text-blanco" : "bg-blanco"
             }`}
           >
             {item.name}
@@ -142,15 +142,20 @@ export async function CatalogView({ categorySlug, search }: { categorySlug?: str
             ))}
           </select>
         </label>
-        <button type="submit" className="h-10 rounded-pill bg-grafito px-5 text-blanco hover:bg-cobalto">
+        <button
+          type="submit"
+          className="h-10 rounded-pill bg-marino px-5 text-blanco hover:bg-marino-3"
+        >
           Aplicar filtros
         </button>
       </form>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-acero">
-        <p aria-live="polite">{visible.length === 1 ? "1 producto" : `${visible.length} productos`}</p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-pizarra">
+        <p aria-live="polite">
+          {visible.length === 1 ? "1 producto" : `${visible.length} productos`}
+        </p>
         {filtered ? (
-          <Link href={action} className="underline underline-offset-4 hover:text-grafito">
+          <Link href={action} className="underline underline-offset-4 hover:text-marino">
             Quitar filtros
           </Link>
         ) : null}

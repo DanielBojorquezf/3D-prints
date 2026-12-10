@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isMfaEnforced, mfaRequiredRoles } from "@/lib/mfa";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Seguridad · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Seguridad", robots: { index: false } };
 
 const when = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -48,7 +48,7 @@ async function Security({
 
       <section className="mt-6 rounded-panel bg-blanco p-5">
         <h2 className="text-xl font-semibold">Verificación en dos pasos</h2>
-        <p className="mt-2 text-acero">
+        <p className="mt-2 text-pizarra">
           Además de tu contraseña, te pedimos un código de 6 números de una app de autenticación en
           tu teléfono.
         </p>
@@ -62,7 +62,7 @@ async function Security({
                     {factor.friendly_name || "App de autenticación"}
                   </span>
                   <br />
-                  <span className="text-sm text-acero">
+                  <span className="text-sm text-pizarra">
                     Activa desde {when.format(new Date(factor.created_at))}
                   </span>
                 </p>
@@ -75,7 +75,7 @@ async function Security({
         {factors.length > 0 && user.aal !== "aal2" ? (
           <Link
             href={`/mfa?siguiente=${encodeURIComponent(next || "/cuenta/seguridad")}`}
-            className="mt-4 inline-flex h-11 items-center rounded-pill bg-cobalto px-5 text-blanco"
+            className="mt-4 inline-flex h-11 items-center rounded-pill bg-naranja px-5 text-marino"
           >
             Verificar código ahora
           </Link>

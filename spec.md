@@ -198,16 +198,21 @@ El hero **es el personalizador**. Un objeto 3D real del catálogo (lo elige el a
 
 #### Tokens
 
-Color (base fría y técnica, lejos del crema/terracota y del negro con un acento ácido):
+Color (los de la marca Eje Z Craft: marino, naranja y crema, medidos en el logotipo; una sola paleta para la tienda y el panel, ver `docs/decisiones/0007-sistema-de-diseno.md`, que reemplaza la base fría `placa` / `grafito` / `cobalto` de la primera versión de esta spec):
 
-| Token     | Hex       | Uso                                                 |
-| --------- | --------- | --------------------------------------------------- |
-| `placa`   | `#EEF1F4` | Fondo general (gris frío claro, como una placa)     |
-| `grafito` | `#1F2733` | Texto principal y superficies oscuras puntuales     |
-| `acero`   | `#5E6A78` | Texto secundario, iconos                            |
-| `linea`   | `#CDD5DD` | Bordes y divisores (solo donde separan información) |
-| `cobalto` | `#2443D6` | Acción primaria (botones, enlaces, foco)            |
-| `blanco`  | `#FFFFFF` | Superficies de producto y panel del personalizador  |
+| Token            | Hex       | Uso                                                 |
+| ---------------- | --------- | --------------------------------------------------- |
+| `marino`         | `#0B1B35` | Texto principal y superficies oscuras               |
+| `crema`          | `#FBECD5` | Fondo general y texto sobre marino                  |
+| `naranja`        | `#FB7503` | Acción primaria (botones) y acentos sobre marino    |
+| `naranja-oscuro` | `#A84C06` | Acento de texto sobre fondo claro                   |
+| `pizarra`        | `#52607A` | Texto secundario, iconos                            |
+| `linea`          | `#DDCBAF` | Bordes y divisores (solo donde separan información) |
+| `blanco`         | `#FFFFFF` | Superficies de producto y panel del personalizador  |
+
+Variantes de apoyo: `marino-2` `#12243F`, `marino-3` `#1F3452`, `crema-2` `#C6BEB2` y `naranja-vivo` `#FF8F2E` (hover y foco sobre marino). Sobre naranja el texto va en marino, nunca en blanco; el naranja de marca no se usa como texto sobre fondo claro. El panel lleva el menú marino y `marino` como color primario.
+
+Marca: nombre «Eje Z Craft», lema «Tu imaginación en otra dimensión.» y logotipo del colibrí que imprime la Z (`apps/web/lib/store/brand.ts`, `components/brand/logo.tsx`).
 
 Los **colores de producto no son tokens de UI**: las muestras de color salen de la tabla `filaments` (solo los marcados `is_available_for_customers` y con stock). La página muestra los colores reales que tenemos en el taller.
 
@@ -254,7 +259,7 @@ Catálogo: rejilla asimétrica. Los destacados (`is_featured`) ocupan 2 columnas
 #### Revisión contra los defaults (hecha antes de fijar el plan)
 
 - Se descartó "número grande + etiqueta + degradado" en el hero: el personalizador vivo es lo característico de este negocio.
-- Se descartó el fondo crema con serif y acento terracota, y el negro con un acento ácido: la base fría `placa` con `cobalto` viene del taller (placa, metal, filamento).
+- Se descartó el fondo crema con serif y acento terracota, y el negro con un acento ácido. La primera versión usaba una base fría (`placa` con `cobalto`); al definirse la marca, todo el sitio pasó a marino, naranja y crema (decisión 0007). Sigue sin serif: Archivo con el display expandido.
 - Se descartaron las tarjetas SaaS idénticas: el catálogo usa una rejilla asimétrica guiada por `is_featured`.
 - Prohibido en la landing: etiquetas en mayúsculas sobre los títulos, resaltar una sola palabra del titular en otro color, separadores "A · B · C" decorativos, flechas "→" en botones, numeración 01/02/03 (excepto en "Cómo funciona", que sí es una secuencia), animaciones de aparición en cada sección.
 
@@ -306,7 +311,7 @@ Catálogo: rejilla asimétrica. Los destacados (`is_featured`) ocupan 2 columnas
 
 - SEO: metadatos por página, OG image generada por producto, JSON-LD `Product` y `Offer`, sitemap y robots.
 - Rendimiento: el hero renderiza en servidor un póster (PNG del render) y el canvas 3D se hidrata después, con carga diferida de three.js. Imágenes con `next/image`, AVIF/WebP.
-- Accesibilidad: foco visible con `cobalto`, contraste AA, el visor tiene descripción textual y controles por teclado, y toda la compra se puede hacer sin el 3D.
+- Accesibilidad: foco visible (`marino` sobre claro, `naranja-vivo` sobre marino), contraste AA, el visor tiene descripción textual y controles por teclado, y toda la compra se puede hacer sin el 3D.
 - Analítica: eventos `hero_customize`, `add_to_cart`, `begin_checkout`, `purchase` (Vercel Analytics o PostHog).
 
 ---
@@ -382,6 +387,18 @@ Ventas por periodo, canal, producto y método de pago; costo vs precio vs margen
 ### 7.7 Configuración
 
 Datos del negocio, zona horaria, envíos (recoger, entrega local con costo por zona, paquetería), costos y precios (§9), proveedor y modelo de IA, credenciales de Mercado Pago (solo `owner`), plantillas de correo, textos legales.
+
+### 7.8 Calculadora de costos
+
+`/admin/calculadora`, para todo el equipo. Cotiza una pieza sin pasar por el Lab: se escriben los gramos y el tiempo que da Bambu Studio y devuelve costo, precio y ganancia por canal con la fórmula del §9.2 a la vista (la general en cada bloque y, en el resultado, con los números sustituidos).
+
+- Entradas: hasta 4 colores (pieza y purga en gramos, costo por kg), merma, horas y minutos, piezas iguales, consumo en watts, precio del kWh, desgaste por hora, minutos de diseño y postproceso, extras (empaque, herrajes, otros), licencia, margen, precio mínimo y redondeo.
+- Arranca con los valores de `settings.pricing`. Lo que se cambia en la calculadora no se guarda: sirve para probar escenarios.
+- Usa el mismo motor que los precios sugeridos de producto (`lib/pricing`), así que no puede dar una cifra distinta.
+
+### 7.9 Secciones ocultas
+
+`apps/web/lib/admin/features.ts` apaga secciones del panel sin borrarlas. Hoy el Lab (§8) está oculto (`lab: false`): no aparece en el menú, el dashboard ni la configuración, pero sus rutas siguen funcionando (decisión 0007).
 
 ---
 
@@ -521,7 +538,10 @@ Cantidad: un selector "imprimir N piezas" recalcula. En v1 es lineal (N × una p
 
 | Campo                         | Ejemplo                                     | Nota                                                                              |
 | ----------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
-| `machine_rate_cents_per_hour` | 1,000                                       | Luz (~$1/h con la P2S) + desgaste (boquilla, placa, mantenimiento) + amortización |
+| `machine_rate_cents_per_hour` | 1,000                                       | Tarifa todo incluido. Se recalcula al guardar: desgaste + watts ÷ 1,000 × kWh     |
+| `printer_power_watts`         | 150                                         | Consumo promedio al imprimir (confirmar con un medidor)                           |
+| `electricity_cents_per_kwh`   | 300                                         | Precio de la luz por kWh (viene en el recibo)                                     |
+| `machine_wear_cents_per_hour` | 955                                         | Desgaste (boquilla, placa, mantenimiento) + amortización, sin la luz              |
 | `labor_rate_cents_per_min`    | 300                                         | Diseño y postprocesado                                                            |
 | `default_post_minutes`        | 5                                           | Por pieza (despegar, limpiar, revisar)                                            |
 | `waste_pct`                   | 8                                           | Merma general de filamento sobre el total (fallas, pruebas)                       |
@@ -536,9 +556,12 @@ Cantidad: un selector "imprimir N piezas" recalcula. En v1 es lineal (N × una p
 ```
 filamento   = Σ_ranuras (model_g + purge_g) × costo_g(filamento) × (1 + waste_pct)
 máquina     = (print_seconds / 3600) × machine_rate
+  energía   = (print_seconds / 3600) × (printer_power_watts / 1000) × electricity_per_kwh
+  desgaste  = máquina − energía
 trabajo     = (design_min + post_min) × labor_rate
 licencia    = costo_licencia_por_unidad (si aplica)
-costo       = filamento + máquina + trabajo + licencia
+extras      = empaque + herrajes + otros, por unidad (solo en la calculadora, §7.8)
+costo       = filamento + máquina + trabajo + licencia + extras
 precio_base = max(costo × (1 + margin_pct), min_order)
 precio      = redondeo(precio_base / (1 − comisión_canal))
 ```

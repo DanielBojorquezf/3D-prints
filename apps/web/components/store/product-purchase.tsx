@@ -34,12 +34,12 @@ export function ProductPurchase({
       <p className="numeric text-2xl">
         {formatPesos(variant.priceCents)}
         {variant.compareAtCents && variant.compareAtCents > variant.priceCents ? (
-          <s className="ml-3 text-lg text-acero">{formatPesos(variant.compareAtCents)}</s>
+          <s className="ml-3 text-lg text-pizarra">{formatPesos(variant.compareAtCents)}</s>
         ) : null}
       </p>
       {variants.length > 1 ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm text-acero">Variante</legend>
+          <legend className="text-sm text-pizarra">Variante</legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((item) => (
               <button
@@ -48,7 +48,9 @@ export function ProductPurchase({
                 aria-pressed={item.id === variant.id}
                 onClick={() => setVariantId(item.id)}
                 className={`h-10 rounded-pill border px-4 text-sm ${
-                  item.id === variant.id ? "border-grafito bg-grafito text-blanco" : "border-linea bg-blanco"
+                  item.id === variant.id
+                    ? "border-marino bg-marino text-blanco"
+                    : "border-linea bg-blanco"
                 }`}
               >
                 {item.name}
@@ -58,15 +60,17 @@ export function ProductPurchase({
         </fieldset>
       ) : null}
       {status.canBuy ? (
-        <label className="flex w-32 flex-col gap-2 text-sm text-acero">
+        <label className="flex w-32 flex-col gap-2 text-sm text-pizarra">
           Cantidad
           <input
             type="number"
             min={1}
             max={20}
             value={quantity}
-            onChange={(event) => setQuantity(Math.max(1, Math.min(20, Number(event.target.value) || 1)))}
-            className="h-11 rounded-md border border-linea bg-blanco px-3 text-grafito"
+            onChange={(event) =>
+              setQuantity(Math.max(1, Math.min(20, Number(event.target.value) || 1)))
+            }
+            className="h-11 rounded-md border border-linea bg-blanco px-3 text-marino"
           />
         </label>
       ) : null}
@@ -81,19 +85,19 @@ export function ProductPurchase({
               setPending(false);
               setNotice(result.ok ? `${quantity} × ${name} (${variant.name}) agregado al carrito.` : result.message);
             }}
-            className="inline-flex h-12 items-center rounded-pill bg-cobalto px-5 text-blanco disabled:opacity-50"
+            className="inline-flex h-12 items-center rounded-pill bg-naranja px-5 text-marino disabled:opacity-50"
           >
             Agregar al carrito
           </button>
         ) : (
           <Link
             href={`/pedidos-especiales?producto=${encodeURIComponent(slug)}`}
-            className="inline-flex h-12 items-center rounded-pill border border-grafito px-5"
+            className="inline-flex h-12 items-center rounded-pill border border-marino px-5"
           >
             Avísame
           </Link>
         )}
-        <p className="text-acero">{status.label}</p>
+        <p className="text-pizarra">{status.label}</p>
       </div>
       <p role="status" className="text-sm">
         {notice ? (

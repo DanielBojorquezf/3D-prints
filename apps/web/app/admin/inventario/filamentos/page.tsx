@@ -1,9 +1,17 @@
 import { filamentMaterials, formatPesos } from "@impresiones/shared";
+import { ChevronRight } from "lucide-react";
 
 import { ActionForm } from "@/components/admin/ops/action-form";
 import { Badge } from "@/components/admin/ui/badge";
 import { Button } from "@/components/admin/ui/button";
-import { Card, CardTitle, Checkbox, NativeSelect, PageHeader } from "@/components/admin/ui/form-controls";
+import {
+  Card,
+  CardHeader,
+  Checkbox,
+  NativeSelect,
+  PageHeader,
+  Swatch,
+} from "@/components/admin/ui/form-controls";
 import { Input } from "@/components/admin/ui/input";
 import { requireRole, staffRoleList } from "@/lib/auth";
 import { getFilaments, type FilamentRow } from "@/lib/inventory/data";
@@ -77,12 +85,16 @@ export default async function FilamentsPage() {
         title="Filamentos"
         description="Catálogo de tipos y colores. Los gramos salen de los carretes; las muestras de la tienda usan los colores visibles con existencias."
       />
-      <ul className="flex flex-col gap-3">
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgb(27_26_25/0.04)]">
         {filaments.map((filament) => (
-          <li key={filament.id} className="rounded-xl border bg-card p-4">
-            <details>
-              <summary className="flex cursor-pointer flex-wrap items-center gap-3">
-                <span className="size-6 rounded-full border" style={{ backgroundColor: filament.color_hex }} aria-hidden />
+          <li key={filament.id}>
+            <details className="group">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 -outline-offset-2 hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+                  aria-hidden
+                />
+                <Swatch hex={filament.color_hex} className="size-6" />
                 <span className="font-medium">
                   {filament.material} {filament.color_name}
                 </span>
@@ -97,7 +109,7 @@ export default async function FilamentsPage() {
                 </span>
               </summary>
               {canEdit ? (
-                <div className="mt-4 flex flex-col gap-4">
+                <div className="flex flex-col gap-4 border-t bg-muted/30 px-4 py-4">
                   <ActionForm action={saveFilament} className="gap-3">
                     <FilamentFields filament={filament} />
                     <div>
@@ -123,8 +135,11 @@ export default async function FilamentsPage() {
       </ul>
       {canEdit ? (
         <Card className="mt-6">
-          <CardTitle>Agregar filamento</CardTitle>
-          <ActionForm action={saveFilament} className="mt-3 gap-3">
+          <CardHeader
+            title="Agregar filamento"
+            description="Un tipo y color del catálogo. Los gramos se registran después, carrete por carrete."
+          />
+          <ActionForm action={saveFilament} className="mt-4 gap-3">
             <FilamentFields />
             <div>
               <Button type="submit">Agregar filamento</Button>

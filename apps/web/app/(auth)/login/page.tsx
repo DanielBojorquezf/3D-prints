@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { GoogleButton, LoginForm } from "@/components/auth/auth-forms";
 import { isGoogleEnabled } from "@/lib/auth-providers";
 
-export const metadata: Metadata = { title: "Entrar · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Entrar", robots: { index: false } };
 
 async function LoginOptions({
   searchParams,
@@ -22,7 +22,7 @@ async function LoginOptions({
         </p>
       ) : null}
       <LoginForm next={next} linkError={params.error === "enlace"} />
-      <div className="flex items-center gap-3 text-sm text-acero" aria-hidden="true">
+      <div className="flex items-center gap-3 text-sm text-pizarra" aria-hidden="true">
         <span className="h-px flex-1 bg-linea" />o<span className="h-px flex-1 bg-linea" />
       </div>
       <GoogleButton next={next} enabled={googleEnabled} />
@@ -34,7 +34,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <h1 className="display text-3xl">Entrar</h1>
-      <p className="mt-2 text-acero">
+      <p className="mt-2 text-pizarra">
         Con tu cuenta ves tus pedidos. El equipo del taller entra al panel.
       </p>
       <div className="mt-8">

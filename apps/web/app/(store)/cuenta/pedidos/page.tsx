@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Mis pedidos · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Mis pedidos", robots: { index: false } };
 
 const when = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -32,10 +32,10 @@ async function Orders() {
   if (!orders || orders.length === 0) {
     return (
       <div className="mt-6 flex flex-col items-start gap-4">
-        <p className="text-acero">Aún no tienes pedidos.</p>
+        <p className="text-pizarra">Aún no tienes pedidos.</p>
         <Link
           href="/catalogo"
-          className="inline-flex h-12 items-center rounded-pill bg-cobalto px-5 text-blanco"
+          className="inline-flex h-12 items-center rounded-pill bg-naranja px-5 text-marino"
         >
           Ver catálogo
         </Link>
@@ -53,7 +53,7 @@ async function Orders() {
           >
             <span>
               <span className="numeric font-semibold">{order.number}</span>
-              <span className="block text-sm text-acero">
+              <span className="block text-sm text-pizarra">
                 {when.format(new Date(order.created_at))} ·{" "}
                 {order.order_items.map((item) => `${item.qty} × ${item.product_name}`).join(", ")}
               </span>
@@ -72,7 +72,7 @@ async function Orders() {
 export default function MyOrdersPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 md:py-12">
-      <Link href="/cuenta" className="text-sm text-acero">
+      <Link href="/cuenta" className="text-sm text-pizarra">
         Mi cuenta
       </Link>
       <h1 className="display mt-2 text-4xl">Mis pedidos</h1>

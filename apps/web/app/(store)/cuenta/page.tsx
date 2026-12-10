@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { deleteAddress } from "./actions";
 
-export const metadata: Metadata = { title: "Mi cuenta · Impresiones", robots: { index: false } };
+export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false } };
 
 async function Account() {
   const user = await getCurrentUser();
@@ -30,7 +30,7 @@ async function Account() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="display text-4xl">Mi cuenta</h1>
-          <p className="mt-2 text-acero">
+          <p className="mt-2 text-pizarra">
             {user.email}
             {user.role && user.role !== "cliente" ? ` · ${roleLabels[user.role]}` : ""}
           </p>
@@ -39,7 +39,7 @@ async function Account() {
           {isStaff ? (
             <Link
               href="/admin"
-              className="inline-flex h-11 items-center rounded-pill bg-cobalto px-5 text-blanco"
+              className="inline-flex h-11 items-center rounded-pill bg-naranja px-5 text-marino"
             >
               Ir al panel
             </Link>
@@ -70,9 +70,9 @@ async function Account() {
               >
                 <p>
                   <span className="font-semibold">{address.label}</span>
-                  {address.is_default ? <span className="text-acero"> · Principal</span> : null}
+                  {address.is_default ? <span className="text-pizarra"> · Principal</span> : null}
                   <br />
-                  <span className="text-acero">
+                  <span className="text-pizarra">
                     {address.street} {address.ext_number}
                     {address.int_number ? ` int. ${address.int_number}` : ""},{" "}
                     {address.neighborhood}, {address.zip} {address.city}, {address.state}
@@ -88,7 +88,7 @@ async function Account() {
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-acero">Aún no guardas direcciones.</p>
+          <p className="mt-2 text-pizarra">Aún no guardas direcciones.</p>
         )}
         <div className="mt-6">
           <AddressForm />
@@ -97,7 +97,7 @@ async function Account() {
 
       <section className="mt-6 rounded-panel bg-blanco p-5">
         <h2 className="text-xl font-semibold">Pedidos</h2>
-        <p className="mt-2 text-acero">Revisa el estado, el pago y la entrega de cada pedido.</p>
+        <p className="mt-2 text-pizarra">Revisa el estado, el pago y la entrega de cada pedido.</p>
         <Link
           href="/cuenta/pedidos"
           className="mt-4 inline-flex h-11 items-center rounded-pill border border-linea px-5"
@@ -108,7 +108,7 @@ async function Account() {
 
       <section className="mt-6 rounded-panel bg-blanco p-5">
         <h2 className="text-xl font-semibold">Seguridad</h2>
-        <p className="mt-2 text-acero">Agrega un código de tu teléfono además de la contraseña.</p>
+        <p className="mt-2 text-pizarra">Agrega un código de tu teléfono además de la contraseña.</p>
         <Link
           href="/cuenta/seguridad"
           className="mt-4 inline-flex h-11 items-center rounded-pill border border-linea px-5"

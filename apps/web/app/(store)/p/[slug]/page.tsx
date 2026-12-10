@@ -15,9 +15,9 @@ import { pieceForSlug } from "@/lib/store/pieces";
 export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Producto no encontrado · Impresiones" };
+  if (!product) return { title: "Producto no encontrado" };
   return {
-    title: product.seoTitle ?? `${product.name} · Impresiones`,
+    title: product.seoTitle ? { absolute: product.seoTitle } : product.name,
     description: product.seoDescription ?? product.description.slice(0, 160),
     alternates: { canonical: `/p/${product.slug}` },
   };
@@ -55,8 +55,11 @@ async function Product({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Ruta" className="text-sm text-acero">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <nav aria-label="Ruta" className="text-sm text-pizarra">
         <Link href="/catalogo">Catálogo</Link>
         {product.categorySlug ? (
           <>
@@ -76,7 +79,7 @@ async function Product({ slug }: { slug: string }) {
             heading={
               <>
                 <h1 className="display text-4xl">{product.name}</h1>
-                <p className="max-w-[48ch] text-acero">{product.description}</p>
+                <p className="max-w-[48ch] text-pizarra">{product.description}</p>
               </>
             }
           />
@@ -112,11 +115,15 @@ async function Product({ slug }: { slug: string }) {
             <div className="flex flex-wrap gap-2 text-sm font-semibold">
               <span className="rounded-pill bg-blanco px-3 py-1.5">{deliveryLabel(product)}</span>
               {product.categoryName ? (
-                <span className="rounded-pill border border-linea px-3 py-1.5 text-acero">{product.categoryName}</span>
+                <span className="rounded-pill border border-linea px-3 py-1.5 text-pizarra">
+                  {product.categoryName}
+                </span>
               ) : null}
             </div>
-            <h1 className="display text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.95]">{product.name}</h1>
-            <p className="max-w-[52ch] text-lg text-acero">{product.description}</p>
+            <h1 className="display text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.95]">
+              {product.name}
+            </h1>
+            <p className="max-w-[52ch] text-lg text-pizarra">{product.description}</p>
             <ProductPurchase
               slug={product.slug}
               name={product.name}
@@ -131,15 +138,17 @@ async function Product({ slug }: { slug: string }) {
       <dl className="mt-12 grid gap-6 border-y border-linea py-8 md:grid-cols-3">
         <div>
           <dt className="font-semibold">Material</dt>
-          <dd className="mt-1 text-acero">{product.materials || "PLA."}</dd>
+          <dd className="mt-1 text-pizarra">{product.materials || "PLA."}</dd>
         </div>
         <div>
           <dt className="font-semibold">Cuidados</dt>
-          <dd className="mt-1 text-acero">{product.care || "Lejos del sol directo y del calor."}</dd>
+          <dd className="mt-1 text-pizarra">
+            {product.care || "Lejos del sol directo y del calor."}
+          </dd>
         </div>
         <div>
           <dt className="font-semibold">Entrega</dt>
-          <dd className="mt-1 text-acero">
+          <dd className="mt-1 text-pizarra">
             {product.fulfillment === "stock"
               ? "Listo para enviar."
               : `Lo imprimimos en ${product.leadTimeDays} días. Recoges en el taller o te lo enviamos.`}

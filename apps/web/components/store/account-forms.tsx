@@ -19,7 +19,11 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
         Teléfono o WhatsApp
         <input name="phone" defaultValue={phone} autoComplete="tel" className={inputClass} />
       </label>
-      <button type="submit" disabled={pending} className="h-11 w-fit rounded-pill bg-grafito px-5 text-blanco disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={pending}
+        className="h-11 w-fit rounded-pill bg-marino px-5 text-blanco disabled:opacity-60"
+      >
         Guardar datos
       </button>
       <p role="status" className="text-sm">
@@ -57,7 +61,11 @@ export function AddressForm() {
         </label>
       ))}
       <div className="flex items-center gap-4 sm:col-span-2">
-        <button type="submit" disabled={pending} className="h-11 rounded-pill bg-grafito px-5 text-blanco disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-11 rounded-pill bg-marino px-5 text-blanco disabled:opacity-60"
+        >
           Guardar dirección
         </button>
         <p role="status" className="text-sm">

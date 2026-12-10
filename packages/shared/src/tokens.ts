@@ -1,12 +1,18 @@
 import { z } from "zod";
 
-/** Colors from spec §5.1. Product colors come from `filaments`, not from here. */
+/**
+ * Colores de la marca Eje Z Craft (docs/decisiones/0007-sistema-de-diseno.md). Marino, naranja y crema salen del
+ * logotipo. Los colores de producto salen de `filaments`.
+ * `apps/web/app/globals.css` debe declarar los mismos valores; `globals.test.ts` lo comprueba.
+ */
 export const colors = {
-  placa: "#EEF1F4",
-  grafito: "#1F2733",
-  acero: "#5E6A78",
-  linea: "#CDD5DD",
-  cobalto: "#2443D6",
+  marino: "#0B1B35",
+  crema: "#FBECD5",
+  naranja: "#FB7503",
+  /** Naranja para texto sobre fondo claro: el de marca no alcanza contraste AA ahí. */
+  naranjaOscuro: "#A84C06",
+  pizarra: "#52607A",
+  linea: "#DDCBAF",
   blanco: "#FFFFFF",
 } as const;
 

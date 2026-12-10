@@ -38,7 +38,7 @@ function prefersReducedMotion() {
 function inkFor(hex: string) {
   const value = Number.parseInt(hex.slice(1), 16);
   const luminance = (((value >> 16) & 255) * 299 + ((value >> 8) & 255) * 587 + (value & 255) * 114) / 1000;
-  return luminance > 170 ? "#1F2733" : "#FFFFFF";
+  return luminance > 170 ? "#0B1B35" : "#FFFFFF";
 }
 
 export function posterUrl(piece: PrintPiece, text: string, hex: string) {
@@ -99,7 +99,7 @@ export function Customizer({
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
   const load3d = useDeferredStage();
 
-  const muted = tone === "studio" ? "text-linea" : "text-acero";
+  const muted = tone === "studio" ? "text-linea" : "text-pizarra";
   const option = options.find((item) => item.slug === slug) ?? options[0];
   if (!option || !color) return null;
   const variant = option.variants.find((item) => item.id === variantId) ?? option.variants[0];
@@ -137,7 +137,7 @@ export function Customizer({
       <div className={`contents lg:order-1 lg:flex lg:flex-col ${tone === "studio" ? "lg:gap-5" : "lg:gap-6"}`}>
         <div className="flex flex-col gap-4">{heading}</div>
 
-      <div className={`order-2 flex flex-col gap-4 lg:order-none ${tone === "studio" ? "rounded-panel border border-carbon-3 bg-carbon-2 p-5" : ""}`}>
+      <div className={`order-2 flex flex-col gap-4 lg:order-none ${tone === "studio" ? "rounded-panel border border-marino-3 bg-marino-2 p-5" : ""}`}>
         <div className="flex flex-col gap-4">
           {usesText ? (
             <label className="flex max-w-md flex-col gap-1.5">
@@ -149,7 +149,7 @@ export function Customizer({
                 aria-invalid={textError ? true : undefined}
                 aria-describedby="customizer-text-help"
                 autoComplete="off"
-                className="h-12 w-full rounded-panel border border-linea bg-blanco px-4 text-lg text-grafito"
+                className="h-12 w-full rounded-panel border border-linea bg-blanco px-4 text-lg text-marino"
               />
               <span id="customizer-text-help" className={`text-sm ${muted}`}>
                 {textError || `${text.length} de ${MAX_TEXT} letras.`}
@@ -171,8 +171,8 @@ export function Customizer({
                     aria-label={filament.name}
                     title={filament.name}
                     onClick={() => setColor(filament)}
-                    className={`${tone === "studio" ? "size-9" : "size-10"} rounded-full border border-linea ring-offset-2 ${tone === "studio" ? "ring-offset-grafito" : "ring-offset-placa"} ${
-                      selected ? "ring-2 ring-cobalto" : "hover:ring-2 hover:ring-linea"
+                    className={`${tone === "studio" ? "size-9" : "size-10"} rounded-full border border-linea ring-offset-2 ${tone === "studio" ? "ring-offset-marino" : "ring-offset-crema"} ${
+                      selected ? `ring-2 ${tone === "studio" ? "ring-naranja" : "ring-marino"}` : "hover:ring-2 hover:ring-linea"
                     }`}
                     style={{ backgroundColor: filament.hex }}
                   />
@@ -191,7 +191,7 @@ export function Customizer({
                   aria-pressed={item.id === variant?.id}
                   onClick={() => setVariantId(item.id)}
                   className={`h-10 rounded-pill px-4 text-sm ${
-                    item.id === variant?.id ? "bg-blanco text-grafito" : "bg-white/10 text-blanco hover:bg-white/20"
+                    item.id === variant?.id ? "bg-blanco text-marino" : "bg-white/10 text-blanco hover:bg-white/20"
                   }`}
                 >
                   {item.name} · {formatPesos(item.priceCents)}
@@ -220,8 +220,8 @@ export function Customizer({
             type="button"
             onClick={add}
             disabled={Boolean(textError)}
-            className={`inline-flex h-12 items-center rounded-pill px-6 font-semibold text-hueso disabled:opacity-50 ${
-              tone === "studio" ? "bg-rojo hover:bg-rojo-vivo" : "bg-cobalto hover:bg-[#1d37b3]"
+            className={`inline-flex h-12 items-center rounded-pill px-6 font-semibold text-marino disabled:opacity-50 ${
+              "bg-naranja hover:bg-naranja-vivo"
             }`}
           >
             Agregar al carrito
@@ -237,7 +237,7 @@ export function Customizer({
           {notice ? (
             <>
               {notice}{" "}
-              <Link href="/carrito" className="font-semibold text-cobalto underline">
+              <Link href="/carrito" className="font-semibold underline">
                 Ver carrito
               </Link>
             </>
@@ -249,7 +249,7 @@ export function Customizer({
 
       <div className={`relative order-1 overflow-hidden lg:order-2 ${tone === "studio" ? "" : "rounded-panel bg-blanco"}`}>
         {tone === "studio" ? (
-          <div className="pointer-events-none absolute inset-[8%_6%_18%] bg-[radial-gradient(closest-side,rgba(185,50,42,0.38),transparent)]" aria-hidden />
+          <div className="pointer-events-none absolute inset-[8%_6%_18%] bg-[radial-gradient(closest-side,rgba(251,117,3,0.26),transparent)]" aria-hidden />
         ) : null}
         <div className={`relative ${stageClassName}`} role="img" aria-label={description}>
           {poster ? (
@@ -268,7 +268,7 @@ export function Customizer({
                 color={color.hex}
                 textColor={inkFor(color.hex)}
                 piece={option.piece}
-                backdrop={tone === "studio" ? "carbon" : "white"}
+                backdrop={tone === "studio" ? "marino" : "white"}
                 reducedMotion={reducedMotion}
                 turn={turn}
                 onReady={() => setReady(true)}
@@ -281,7 +281,7 @@ export function Customizer({
             type="button"
             onClick={() => setTurn((value) => value - 1)}
             aria-label="Girar la pieza a la izquierda"
-            className="grid size-10 place-items-center rounded-pill bg-placa text-grafito hover:bg-linea"
+            className="grid size-10 place-items-center rounded-pill bg-crema text-marino hover:bg-linea"
           >
             <RotateCcw className="size-4" aria-hidden />
           </button>
@@ -289,7 +289,7 @@ export function Customizer({
             type="button"
             onClick={() => setTurn((value) => value + 1)}
             aria-label="Girar la pieza a la derecha"
-            className="grid size-10 place-items-center rounded-pill bg-placa text-grafito hover:bg-linea"
+            className="grid size-10 place-items-center rounded-pill bg-crema text-marino hover:bg-linea"
           >
             <RotateCw className="size-4" aria-hidden />
           </button>
@@ -303,7 +303,7 @@ export function Customizer({
                 aria-pressed={item.slug === option.slug}
                 onClick={() => choose(item)}
                 className={`h-10 flex-1 rounded-pill px-3 text-sm ${
-                  item.slug === option.slug ? "bg-grafito text-blanco" : "bg-placa text-grafito hover:bg-linea"
+                  item.slug === option.slug ? "bg-marino text-blanco" : "bg-crema text-marino hover:bg-linea"
                 }`}
               >
                 {item.shortName}

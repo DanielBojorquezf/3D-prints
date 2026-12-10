@@ -4,7 +4,7 @@ import { DraftBanner, StoreFooter, StoreHeader, StoreHeaderFallback } from "@/co
 
 export default function StoreLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-screen flex-col bg-placa text-grafito">
+    <div className="flex min-h-screen flex-col bg-crema text-marino">
       <Suspense fallback={<StoreHeaderFallback />}>
         <StoreHeader />
       </Suspense>

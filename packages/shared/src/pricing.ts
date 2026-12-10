@@ -28,7 +28,17 @@ const pct = z.number().min(0).max(1000);
 
 export const pricingSettingsSchema = z
   .object({
+    /**
+     * Tarifa de máquina todo incluido. Es la que usan el motor, `estimate_unit_cost` (SQL) y el worker.
+     * Al guardar se recalcula como desgaste + energía (`machineRateCentsPerHour`).
+     */
     machine_rate_cents_per_hour: cents,
+    /** Consumo promedio de la impresora mientras imprime, en watts. */
+    printer_power_watts: z.number().min(0).max(5000),
+    /** Precio de la luz por kWh, en centavos. */
+    electricity_cents_per_kwh: cents,
+    /** Desgaste, mantenimiento y amortización de la impresora por hora, sin la luz. */
+    machine_wear_cents_per_hour: cents,
     labor_rate_cents_per_min: cents,
     default_post_minutes: z.number().min(0).max(600),
     default_design_minutes: z.number().min(0).max(600),
@@ -58,6 +68,9 @@ export type PricingSettings = z.infer<typeof pricingSettingsSchema>;
 
 export const defaultPricingSettings: PricingSettings = {
   machine_rate_cents_per_hour: 1000,
+  printer_power_watts: 150,
+  electricity_cents_per_kwh: 300,
+  machine_wear_cents_per_hour: 955,
   labor_rate_cents_per_min: 300,
   default_post_minutes: 5,
   default_design_minutes: 0,
@@ -74,14 +87,52 @@ export const defaultPricingSettings: PricingSettings = {
   quote_range_pct: 20,
 };
 
-/** Acepta valores parciales guardados antes y completa con los de fábrica. */
+type MachineParts = Pick<
+  PricingSettings,
+  "printer_power_watts" | "electricity_cents_per_kwh" | "machine_wear_cents_per_hour"
+>;
+
+/** Luz por hora de impresión, en centavos (sin redondear): kW × precio del kWh. */
+export function energyCentsPerHour(
+  parts: Pick<MachineParts, "printer_power_watts" | "electricity_cents_per_kwh">,
+): number {
+  return (parts.printer_power_watts / 1000) * parts.electricity_cents_per_kwh;
+}
+
+/** Tarifa de máquina por hora = desgaste + energía, en centavos enteros. */
+export function machineRateCentsPerHour(parts: MachineParts): number {
+  return Math.round(parts.machine_wear_cents_per_hour + energyCentsPerHour(parts));
+}
+
+/** Deja `machine_rate_cents_per_hour` igual a la suma de sus partes. Se aplica al guardar la configuración. */
+export function withMachineRate(settings: PricingSettings): PricingSettings {
+  return { ...settings, machine_rate_cents_per_hour: machineRateCentsPerHour(settings) };
+}
+
+/**
+ * Acepta valores parciales guardados antes y completa con los de fábrica.
+ * Una configuración anterior al desglose de máquina no trae el desgaste: se deduce de la tarifa guardada
+ * (tarifa − energía) para que ningún costo cambie al leerla.
+ */
 export function parsePricingSettings(value: unknown): PricingSettings {
-  const base = typeof value === "object" && value !== null ? value : {};
+  const base: Record<string, unknown> =
+    typeof value === "object" && value !== null ? { ...value } : {};
   const merged = {
     ...defaultPricingSettings,
     ...base,
     channels: { ...defaultPricingSettings.channels, ...((base as { channels?: object }).channels ?? {}) },
   };
+  if (
+    base.machine_wear_cents_per_hour === undefined &&
+    typeof merged.machine_rate_cents_per_hour === "number"
+  ) {
+    const energy =
+      typeof merged.printer_power_watts === "number" &&
+      typeof merged.electricity_cents_per_kwh === "number"
+        ? Math.round(energyCentsPerHour(merged))
+        : 0;
+    merged.machine_wear_cents_per_hour = Math.max(merged.machine_rate_cents_per_hour - energy, 0);
+  }
   const parsed = pricingSettingsSchema.safeParse(merged);
   return parsed.success ? parsed.data : defaultPricingSettings;
 }

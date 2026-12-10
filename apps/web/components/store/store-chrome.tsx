@@ -2,26 +2,15 @@ import { draftMode } from "next/headers";
 import Link from "next/link";
 
 import { exitPreview } from "@/app/(store)/preview-actions";
+import { Logo } from "@/components/brand/logo";
 import { CartLink } from "@/components/store/cart-link";
-import { shopName } from "@/lib/store/brand";
+import { shopTagline } from "@/lib/store/brand";
 import { getActiveSeason, getCategories, getStoreContent } from "@/lib/store/data";
 
-/** Logotipo: tres capas apiladas, como una pieza saliendo de la placa. */
-export function LogoMark({ className = "h-6 w-7" }: { className?: string }) {
+function HomeLink() {
   return (
-    <svg viewBox="0 0 28 24" className={className} aria-hidden>
-      <rect x="2" y="18" width="24" height="5" rx="2.5" fill="currentColor" />
-      <rect x="5" y="11" width="18" height="5" rx="2.5" fill="currentColor" />
-      <rect x="8" y="4" width="12" height="5" rx="2.5" fill="#D9402F" />
-    </svg>
-  );
-}
-
-function Logo() {
-  return (
-    <Link href="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill text-lg font-semibold [font-stretch:115%]">
-      <LogoMark />
-      {shopName}
+    <Link href="/" className="inline-flex min-w-0 rounded-pill">
+      <Logo className="text-base sm:text-xl" markClassName="h-9 sm:h-10" />
     </Link>
   );
 }
@@ -41,40 +30,40 @@ export async function StoreHeader() {
     <>
       <a
         href="#contenido"
-        className="sr-only z-50 rounded-pill bg-cobalto px-4 py-2 text-blanco focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-pill bg-naranja px-4 py-2 text-marino focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Saltar al contenido
       </a>
-      <div className="bg-rojo text-center text-sm text-hueso">
-        <p className="mx-auto max-w-7xl truncate px-5 py-2">
+      <div className="bg-naranja text-center text-sm text-marino">
+        <p className="mx-auto max-w-7xl px-5 py-2 text-balance sm:truncate">
           {announcement || "Impresión 3D bajo pedido, hecha en el taller."}{" "}
           <Link href="/pedidos-especiales" className="font-semibold underline">
             Cotizar una pieza
           </Link>
         </p>
       </div>
-      <header className="sticky top-0 z-30 border-b border-carbon-3 bg-carbon/92 text-hueso backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4">
-          <Logo />
+      <header className="sticky top-0 z-30 border-b border-marino-3 bg-marino/92 text-crema backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:gap-6">
+          <HomeLink />
           <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="text-hueso-2 hover:text-hueso">
+              <Link key={link.href} href={link.href} className="text-crema-2 hover:text-crema">
                 {link.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1">
-            <span className="rounded-pill border border-carbon-3 px-3 py-2 hover:border-hueso-2">
+          <div className="flex shrink-0 items-center gap-1 text-sm sm:text-base">
+            <span className="rounded-pill border border-marino-3 px-3 py-2 hover:border-crema-2">
               <CartLink />
             </span>
-            <Link href="/cuenta" className="rounded-pill px-3 py-2 text-hueso-2 hover:text-hueso">
+            <Link href="/cuenta" className="rounded-pill px-2 py-2 text-crema-2 hover:text-crema sm:px-3">
               Cuenta
             </Link>
           </div>
         </div>
-        <nav aria-label="Principal móvil" className="flex gap-2 overflow-x-auto border-t border-carbon-3 px-5 py-2 md:hidden">
+        <nav aria-label="Principal móvil" className="flex gap-2 overflow-x-auto border-t border-marino-3 px-5 py-2 md:hidden">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="shrink-0 rounded-pill border border-carbon-3 px-4 py-1.5 text-sm text-hueso-2">
+            <Link key={link.href} href={link.href} className="shrink-0 rounded-pill border border-marino-3 px-4 py-1.5 text-sm text-crema-2">
               {link.label}
             </Link>
           ))}
@@ -86,9 +75,9 @@ export async function StoreHeader() {
 
 export function StoreHeaderFallback() {
   return (
-    <header className="border-b border-carbon-3 bg-carbon text-hueso">
+    <header className="border-b border-marino-3 bg-marino text-crema">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-        <Logo />
+        <HomeLink />
       </div>
     </header>
   );
@@ -99,16 +88,23 @@ export async function DraftBanner() {
   const { isEnabled } = await draftMode();
   if (!isEnabled) return null;
   return (
-    <aside role="status" className="sticky bottom-0 z-40 border-t border-cobalto bg-blanco">
-      <form action={exitPreview} className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
+    <aside role="status" className="sticky bottom-0 z-40 border-t border-naranja bg-blanco">
+      <form
+        action={exitPreview}
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
+      >
         <p>
           <strong>Vista previa del borrador.</strong> Solo tú ves estos cambios hasta que publiques cada sección.
         </p>
         <div className="flex gap-2">
-          <Link href="/admin/contenido" prefetch={false} className="inline-flex h-10 items-center rounded-pill border border-grafito px-4">
+          <Link
+            href="/admin/contenido"
+            prefetch={false}
+            className="inline-flex h-10 items-center rounded-pill border border-marino px-4"
+          >
             Volver al editor
           </Link>
-          <button type="submit" className="h-10 rounded-pill bg-grafito px-4 text-blanco">
+          <button type="submit" className="h-10 rounded-pill bg-marino px-4 text-blanco">
             Salir de la vista previa
           </button>
         </div>
@@ -127,19 +123,19 @@ export async function StoreFooter() {
     footer.facebook ? { href: footer.facebook, label: "Facebook" } : null,
   ].filter((item): item is { href: string; label: string } => item !== null);
 
-  const linkClass = "text-hueso-2 hover:text-hueso hover:underline";
+  const linkClass = "text-crema-2 hover:text-crema hover:underline";
 
   return (
-    <footer className="border-t border-carbon-3 bg-carbon text-hueso">
+    <footer className="border-t border-marino-3 bg-marino text-crema">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-pill text-xl font-semibold [font-stretch:115%]">
-            <LogoMark className="h-7 w-8" />
-            {shopName}
+          <Link href="/" className="inline-flex rounded-pill">
+            <Logo className="gap-3 text-2xl" markClassName="h-14" />
           </Link>
-          {footer.blurb ? <p className="mt-4 max-w-[38ch] text-hueso-2">{footer.blurb}</p> : null}
-          {footer.zone ? <p className="mt-3 max-w-[38ch] text-sm text-hueso-2">{footer.zone}</p> : null}
-          {footer.hours ? <p className="mt-2 text-sm text-hueso-2">{footer.hours}</p> : null}
+          <p className="mt-4 font-semibold text-crema">{shopTagline}</p>
+          {footer.blurb ? <p className="mt-2 max-w-[38ch] text-crema-2">{footer.blurb}</p> : null}
+          {footer.zone ? <p className="mt-3 max-w-[38ch] text-sm text-crema-2">{footer.zone}</p> : null}
+          {footer.hours ? <p className="mt-2 text-sm text-crema-2">{footer.hours}</p> : null}
         </div>
         <nav aria-label="Catálogo" className="flex flex-col gap-2.5">
           <p className="font-semibold">Catálogo</p>
@@ -185,8 +181,8 @@ export async function StoreFooter() {
           </Link>
         </div>
       </div>
-      <div className="border-t border-carbon-3">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-hueso-2">
+      <div className="border-t border-marino-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-crema-2">
           <p>Impresión 3D bajo pedido, hecha en México.</p>
           <p>Pagos con tarjeta, OXXO o SPEI.</p>
         </div>
