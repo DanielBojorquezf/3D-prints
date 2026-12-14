@@ -33,11 +33,13 @@ insert into public.categories (name, slug, sort) values
   ('Cocina', 'cocina', 3),
   ('Decoración', 'decoracion', 4),
   ('Escritorio', 'escritorio', 5),
-  ('Figuras articuladas', 'figuras', 6);
+  ('Figuras articuladas', 'figuras', 6)
+on conflict (slug) do nothing;
 
 insert into public.collections (name, slug, description, starts_at, ends_at, priority, is_visible) values
   ('Navidad', 'navidad', 'Adornos y regalos con nombre. Pedidos hasta el 18 de diciembre.',
-   '2026-11-01 06:00:00+00', '2026-12-25 06:00:00+00', 10, true);
+   '2026-11-01 06:00:00+00', '2026-12-25 06:00:00+00', 10, true)
+on conflict (slug) do nothing;
 
 -- Modelos propios (paramétricos de printlab). Licencia `own`: se pueden vender.
 insert into public.models (name, slug, source_type, license, license_name, author, tags) values
@@ -155,18 +157,20 @@ from (values
 ) as i(product_slug, path, alt)
 join public.products p on p.slug = i.product_slug;
 
--- Publica los productos propios (pasa por el bloqueo de licencias).
-update public.products
-set status = 'active', is_visible_in_store = true
-where slug in ('llavero-con-nombre', 'adorno-navideno-con-nombre', 'cortador-de-galletas-estrella',
-  'litofania-con-tu-foto', 'maceta-geometrica', 'letrero-de-puerta-con-nombre',
-  'set-de-cortadores-navidenos', 'soporte-para-celular');
+-- Los ejemplos de muestra se quedan en borrador. El catálogo visible es el de las fotos del taller.
 
 insert into public.product_collections (product_id, collection_id, sort)
-select p.id, c.id, row_number() over ()
-from public.products p, public.collections c
-where c.slug = 'navidad'
-  and p.slug in ('adorno-navideno-con-nombre', 'set-de-cortadores-navidenos', 'llavero-con-nombre', 'letrero-de-puerta-con-nombre');
+select p.id, c.id, s.sort
+from (values
+  ('nacimiento-navideno-con-pesebre', 1),
+  ('arbol-de-navidad-con-luces', 2),
+  ('esfera-navidena-blanca-con-nombre', 3),
+  ('juego-de-esferas-navidenas-doradas', 4),
+  ('adornos-de-huella-con-gorro-de-santa', 5)
+) as s(slug, sort)
+join public.products p on p.slug = s.slug
+join public.collections c on c.slug = 'navidad'
+on conflict (product_id, collection_id) do nothing;
 
 -- Productos en borrador a partir de MakerWorld (sin personajes de terceros). Precio estimado
 -- antes de rebanar; el admin bloquea publicarlos hasta registrar una licencia comercial.
@@ -220,7 +224,7 @@ insert into public.site_content (section, sort, is_visible, draft, published, pu
 select section, sort, true, content::jsonb, content::jsonb, now()
 from (values
   ('announcement', 0, '{"text":"Pedidos para Navidad hasta el 18 de diciembre."}'),
-  ('hero', 1, '{"title":"Tu imaginación en otra dimensión.","subtitle":"Un taller chico en México. Hacemos regalos, piezas de temporada y refacciones. El precio que ves es el que pagas.","product_slug":"adorno-navideno-con-nombre","default_text":"Mateo","mode":"image","image_url":"/catalogo/adorno-navideno.jpg","image_alt":"Esfera navideña roja con el nombre Mateo en relieve","colors":[{"name":"Marfil","hex":"#F3EFE4"},{"name":"Negro","hex":"#1C1C1C"},{"name":"Azul","hex":"#1F4FD8"},{"name":"Rojo","hex":"#C53434"},{"name":"Verde","hex":"#2F7D4A"}]}'),
+  ('hero', 1, '{"title":"Tu imaginación en otra dimensión.","subtitle":"Un taller chico en México. Hacemos regalos, piezas de temporada y refacciones. El precio que ves es el que pagas.","product_slug":"nacimiento-navideno-con-pesebre","default_text":"Mateo","mode":"image","image_url":"","image_alt":"Nacimiento blanco con pesebre iluminado y las figuras alrededor","colors":[{"name":"Marfil","hex":"#F3EFE4"},{"name":"Negro","hex":"#1C1C1C"},{"name":"Azul","hex":"#1F4FD8"},{"name":"Rojo","hex":"#C53434"},{"name":"Verde","hex":"#2F7D4A"}]}'),
   ('season', 2, '{"collection_slug":"navidad"}'),
   ('featured', 3, '{"title":"Lo más pedido"}'),
   ('how', 4, '{"title":"Cómo funciona","steps":[{"title":"Eliges","body":"Un llavero, un adorno o un cortador del catálogo."},{"title":"Personalizas","body":"Escribes el nombre y ves la pieza antes de pagar."},{"title":"Pagas","body":"Tarjeta, OXXO o SPEI. El precio no sube después."},{"title":"Lo recibes","body":"Lo imprimimos y lo recoges o te lo enviamos."}]}'),
