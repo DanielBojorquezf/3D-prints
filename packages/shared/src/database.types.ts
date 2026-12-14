@@ -45,6 +45,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"blog_categories": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"description": string,"id": string,"is_visible": boolean,"name": string,"slug": string,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"is_visible"?: boolean,"name": string,"slug": string,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"is_visible"?: boolean,"name"?: string,"slug"?: string,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"blog_posts": {
+                  Row: {
+                    "archived_at": string | null,"author_id": string | null,"body": string,"category_id": string,"cover_path": string | null,"created_at": string,"excerpt": string,"id": string,"published_at": string | null,"slug": string,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"author_id"?: string | null,"body"?: string,"category_id": string,"cover_path"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"published_at"?: string | null,"slug": string,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"author_id"?: string | null,"body"?: string,"category_id"?: string,"cover_path"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"published_at"?: string | null,"slug"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blog_posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blog_posts_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "blog_categories"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"cart_items": {
                   Row: {
                     "cart_id": string,"created_at": string,"id": string,"params": NonNullable<Json>,"params_hash": string | null,"preview_png_path": string | null,"qty": number,"unit_price_cents": number,"updated_at": string,"variant_id": string

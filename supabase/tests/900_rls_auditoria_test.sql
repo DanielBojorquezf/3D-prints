@@ -46,6 +46,12 @@ insert into public.audit_log (action, entity) values ('audit_fixture', 'audit');
 insert into public.settings (key, value) values ('audit.fixture', '{"ok":true}');
 insert into public.leads (contact, description) values ('audit@test.local', 'Pedido especial de prueba');
 insert into public.models (name, slug, source_type) values ('Modelo auditoría', 'modelo-auditoria-rls', 'parametric');
+insert into public.blog_categories (id, name, slug)
+values ('20000000-0000-4000-8000-0000000000d1', 'Datos auditoría', 'datos-auditoria');
+insert into public.blog_posts (category_id, title, slug, body, status)
+values
+  ('20000000-0000-4000-8000-0000000000d1', 'Nota auditoría', 'nota-auditoria', 'Texto de prueba', 'published'),
+  ('20000000-0000-4000-8000-0000000000d1', 'Borrador auditoría', 'borrador-auditoria', 'No publicar', 'draft');
 insert into public.products (name, slug) values ('Producto auditoría', 'producto-auditoria-rls');
 insert into public.rate_limits (key, tokens) values ('audit:fixture', 1);
 insert into public.webhook_events (provider, event_key) values ('audit', 'audit-fixture');
@@ -64,6 +70,8 @@ insert into audit (tbl, kind, others) values
   ('product_images', 'public', 'true'),
   ('variants', 'public', 'true'),
   ('site_content', 'public', 'true'),
+  ('blog_categories', 'public', 'true'),
+  ('blog_posts', 'public', 'true'),
   ('profiles', 'own', 'id <> ''20000000-0000-4000-8000-000000000001'''),
   ('addresses', 'own', 'profile_id <> ''20000000-0000-4000-8000-000000000001'''),
   ('carts', 'own', 'profile_id is distinct from ''20000000-0000-4000-8000-000000000001'''),
@@ -264,6 +272,24 @@ from pg_temp.probe('lab', 'update public.products set name = name') r;
 
 select ok(r ~ '^[1-9]', format('ventas edita productos (%s)', r))
 from pg_temp.probe('ventas', 'update public.products set name = name') r;
+
+select ok(pg_temp.blocked(r), format('anon no lee borradores del blog (%s)', r))
+from pg_temp.probe('anon', $$select count(*) from public.blog_posts where slug = 'borrador-auditoria'$$) r;
+
+select ok(r ~ '^[1-9]', format('anon lee notas publicadas del blog (%s)', r))
+from pg_temp.probe('anon', $$select count(*) from public.blog_posts where slug = 'nota-auditoria'$$) r;
+
+select ok(pg_temp.blocked(r), format('lab no edita notas del blog (%s)', r))
+from pg_temp.probe('lab', 'update public.blog_posts set title = title') r;
+
+select ok(r ~ '^[1-9]', format('ventas edita notas del blog (%s)', r))
+from pg_temp.probe('ventas', 'update public.blog_posts set title = title') r;
+
+select ok(pg_temp.blocked(r), format('lab no edita secciones del blog (%s)', r))
+from pg_temp.probe('lab', 'update public.blog_categories set name = name') r;
+
+select ok(r ~ '^[1-9]', format('ventas edita secciones del blog (%s)', r))
+from pg_temp.probe('ventas', 'update public.blog_categories set name = name') r;
 
 select ok(pg_temp.blocked(r), format('ventas no edita modelos (%s)', r))
 from pg_temp.probe('ventas', 'update public.models set name = name') r;

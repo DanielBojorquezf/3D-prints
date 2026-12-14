@@ -5,6 +5,7 @@ import { exitPreview } from "@/app/(store)/preview-actions";
 import { Logo } from "@/components/brand/logo";
 import { CartLink } from "@/components/store/cart-link";
 import { StoreNav } from "@/components/store/store-nav";
+import { adminFeatures } from "@/lib/admin/features";
 import { shopTagline } from "@/lib/store/brand";
 import { getActiveSeason, getCategories, getStoreContent } from "@/lib/store/data";
 
@@ -24,6 +25,7 @@ export async function StoreHeader() {
   const links = [
     { href: "/catalogo", label: "Catálogo" },
     ...(season ? [{ href: `/temporada/${season.slug}`, label: season.name }] : []),
+    ...(adminFeatures.blog ? [{ href: "/blog", label: "Blog" }] : []),
     { href: "/pedidos-especiales", label: "Pedidos especiales" },
   ];
 
@@ -37,8 +39,13 @@ export async function StoreHeader() {
       </a>
       <div className="h-[var(--aviso-h)] bg-naranja text-[13px] text-marino sm:text-sm">
         <p className="mx-auto flex h-full max-w-7xl items-center justify-center gap-1.5 px-4">
-          <span className="truncate">{announcement || "Impresión 3D bajo pedido, hecha en el taller."}</span>
-          <Link href="/pedidos-especiales" className="hidden shrink-0 font-bold underline sm:inline">
+          <span className="truncate">
+            {announcement || "Impresión 3D bajo pedido, hecha en el taller."}
+          </span>
+          <Link
+            href="/pedidos-especiales"
+            className="hidden shrink-0 font-bold underline sm:inline"
+          >
             Cotizar una pieza
           </Link>
         </p>
@@ -72,7 +79,8 @@ export async function DraftBanner() {
         className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
       >
         <p>
-          <strong>Vista previa del borrador.</strong> Solo tú ves estos cambios hasta que publiques cada sección.
+          <strong>Vista previa del borrador.</strong> Solo tú ves estos cambios hasta que publiques
+          cada sección.
         </p>
         <div className="flex gap-2">
           <Link
@@ -95,7 +103,12 @@ export async function StoreFooter() {
   const [content, categories] = await Promise.all([getStoreContent(), getCategories()]);
   const footer = content.blocks.footer;
   const contact = [
-    footer.whatsapp ? { href: `https://wa.me/${footer.whatsapp.replace(/\D/g, "")}`, label: `WhatsApp ${footer.whatsapp}` } : null,
+    footer.whatsapp
+      ? {
+          href: `https://wa.me/${footer.whatsapp.replace(/\D/g, "")}`,
+          label: `WhatsApp ${footer.whatsapp}`,
+        }
+      : null,
     footer.email ? { href: `mailto:${footer.email}`, label: footer.email } : null,
     footer.instagram ? { href: footer.instagram, label: "Instagram" } : null,
     footer.facebook ? { href: footer.facebook, label: "Facebook" } : null,
@@ -112,7 +125,9 @@ export async function StoreFooter() {
           </Link>
           <p className="mt-4 font-semibold text-crema">{shopTagline}</p>
           {footer.blurb ? <p className="mt-2 max-w-[38ch] text-crema-2">{footer.blurb}</p> : null}
-          {footer.zone ? <p className="mt-3 max-w-[38ch] text-sm text-crema-2">{footer.zone}</p> : null}
+          {footer.zone ? (
+            <p className="mt-3 max-w-[38ch] text-sm text-crema-2">{footer.zone}</p>
+          ) : null}
           {footer.hours ? <p className="mt-2 text-sm text-crema-2">{footer.hours}</p> : null}
         </div>
         <nav aria-label="Catálogo" className="flex flex-col gap-2.5">
@@ -131,6 +146,11 @@ export async function StoreFooter() {
           <Link href="/pedidos-especiales" className={linkClass}>
             Pedidos especiales
           </Link>
+          {adminFeatures.blog ? (
+            <Link href="/blog" className={linkClass}>
+              Blog
+            </Link>
+          ) : null}
           <Link href="/#taller" className={linkClass}>
             Cómo imprimimos
           </Link>
@@ -144,7 +164,13 @@ export async function StoreFooter() {
         <div className="flex flex-col gap-2.5">
           <p className="font-semibold">Contacto y políticas</p>
           {contact.map((item) => (
-            <a key={item.label} href={item.href} className={linkClass} rel="noopener noreferrer" target="_blank">
+            <a
+              key={item.label}
+              href={item.href}
+              className={linkClass}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
               {item.label}
             </a>
           ))}
