@@ -68,6 +68,23 @@ function SectionHeader({
   );
 }
 
+/** El lema de marca se parte en dos líneas y el cierre va en naranja, sobre marino. */
+function HeroTitle({ title }: { title: string }) {
+  const phrase = "otra dimensión.";
+  const index = title.toLowerCase().lastIndexOf(phrase);
+  const size = "display text-[clamp(2.5rem,5vw,4.5rem)]";
+  if (index > 0) {
+    return (
+      <h1 className={size}>
+        {title.slice(0, index).trim()}
+        <br />
+        <span className="text-naranja">{title.slice(index).trim()}</span>
+      </h1>
+    );
+  }
+  return <h1 className={`${size} max-w-[14ch]`}>{title}</h1>;
+}
+
 function FaqItem({ question, children }: { question: string; children: React.ReactNode }) {
   return (
     <details className="group py-5">
@@ -102,7 +119,11 @@ async function HomeSection({
     case "hero": {
       const hero = blocks.hero;
       const piece = (await getStoreProducts()).find((product) => product.slug === hero.product_slug);
-      const photo = hero.image_url || piece?.image?.url || "/catalogo/adorno-navideno.jpg";
+      const stored = hero.image_url || piece?.image?.url || "/catalogo/adorno-navideno.jpg";
+      const photo =
+        stored === "/catalogo/hero-colgantes.png" || stored === "/catalogo/hero-arbol.png"
+          ? "/catalogo/hero-arbol-b.png"
+          : stored;
 
       // Aviso + hero = una pantalla exacta. Si el hero abre la página, la barra va encima de él.
       return (
@@ -112,38 +133,43 @@ async function HomeSection({
             first ? "min-h-[calc(100svh-var(--aviso-h))]" : "min-h-[calc(100svh-var(--aviso-h)-var(--nav-h))]"
           }`}
         >
-          <div aria-hidden className="blueprint absolute inset-0 -z-10" />
-          <div className="relative h-[min(44svh,80vw)] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%]">
-            <div className="hero-photo absolute inset-0">
-              <Image
-                src={photo}
-                alt={hero.image_alt || piece?.image?.alt || ""}
-                fill
-                priority
-                sizes="(min-width: 1024px) 54vw, 100vw"
-                className="object-cover object-[center_15%] lg:object-top"
-              />
-            </div>
+          {/* Recorte del árbol: los colgantes quedan grandes a la derecha y el follaje se corta abajo. */}
+          <div className="pointer-events-none relative h-[min(48svh,28rem)] w-full lg:absolute lg:top-[14%] lg:right-0 lg:h-[112%] lg:w-[min(54%,42rem)] lg:[mask-image:linear-gradient(to_right,transparent,#000_14%)]">
+            <Image
+              src={photo}
+              alt={hero.image_alt || piece?.image?.alt || ""}
+              fill
+              priority
+              sizes="(min-width: 1024px) 46rem, 100vw"
+              className="object-contain object-[center_top] lg:object-[right_top]"
+            />
           </div>
           <div
-            className={`relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-8 pt-3 lg:pb-16 ${
-              first ? "lg:pt-[calc(var(--nav-h)+2rem)]" : "lg:pt-16"
+            className={`relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-10 ${
+              first ? "lg:pt-[calc(var(--nav-h)+2.5rem)] lg:pb-16" : "lg:py-16"
             }`}
           >
-            <div className="lg:max-w-[46%]">
+            <div className="max-w-[38rem]">
               {/* El lema va arriba del titular solo cuando el titular no es el lema mismo. */}
               {hero.title.trim() === shopTagline ? null : (
                 <p className="mb-3 font-bold italic text-naranja lg:mb-4 lg:text-lg">{shopTagline}</p>
               )}
-              <h1 className="display max-w-[13ch] text-[clamp(2.5rem,5.4vw,5rem)]">{hero.title}</h1>
-              {hero.subtitle ? <p className="mt-4 max-w-[40ch] text-crema-2 lg:mt-6 lg:text-lg">{hero.subtitle}</p> : null}
-              <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
+              <HeroTitle title={hero.title} />
+              {hero.subtitle ? <p className="mt-5 max-w-[36ch] text-lg text-crema-2">{hero.subtitle}</p> : null}
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link href="/catalogo" className="inline-flex h-12 items-center rounded-pill bg-naranja px-7 font-bold text-marino hover:bg-naranja-vivo">
                   Ver el catálogo
                 </Link>
-                <Link href="/pedidos-especiales" className="inline-flex h-12 items-center rounded-pill border border-white/25 px-7 font-bold text-crema hover:border-crema">
-                  Pedir una pieza a medida
+                <Link href="/pedidos-especiales" className="font-semibold text-crema underline decoration-crema/70 underline-offset-4 hover:decoration-crema">
+                  Pedir una pieza a medida <span aria-hidden>→</span>
                 </Link>
+              </div>
+              <div className="mt-12 border-t border-white/15 pt-5">
+                <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-crema-2">
+                  <li>Hecho en México</li>
+                  <li>Personalizado con tu nombre</li>
+                  <li>Precio final sin sorpresas</li>
+                </ul>
               </div>
             </div>
           </div>

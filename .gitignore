@@ -26,3 +26,6 @@ docker/certs/*
 
 # Respaldos de la base (scripts/backup.ps1)
 /respaldos/
+
+# Fotos de trabajo (originales del cliente y fondos editados)
+.tmp-product-photos/

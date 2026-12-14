@@ -60,9 +60,7 @@ export function StoreNav({
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 text-sm sm:text-base">
-          <span className="rounded-pill border border-white/15 px-3.5 py-2 hover:border-crema-2">
-            {cart}
-          </span>
+          {cart}
           <Link
             href="/cuenta"
             className="hidden rounded-pill px-3 py-2 text-crema-2 hover:text-crema md:inline-flex"

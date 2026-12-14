@@ -11,7 +11,7 @@ Somos un negocio de **impresión 3D bajo pedido en México**, con una sola impre
 Nuestra ventaja es usar código e IA para personalizar, cotizar y operar más rápido que la competencia, que cotiza a mano por WhatsApp. Este repo es el sistema que lo hace posible. Tiene tres caras:
 
 1. **Tienda pública (landing):** catálogo, personalizador con vista previa 3D, carrito y pago con tarjeta, OXXO o SPEI. Lo que se muestra se controla desde el admin.
-2. **Admin comercial:** productos, inventario (producto terminado y filamento), pedidos, cola de impresión, calculadora de costos, ventas, clientes, usuarios y contenido de la landing.
+2. **Admin comercial:** productos, inventario (producto terminado y filamento), pedidos, cola de impresión, calculadora de costos, ventas, clientes, usuarios y contenido de la landing. El blog (`/blog` y `/admin/blog`) está apagado con `adminFeatures.blog` en `apps/web/lib/admin/features.ts`: en `false` no se muestran sus enlaces ni entra al sitemap; las rutas siguen.
 3. **Lab:** biblioteca de modelos 3D, visor, edición (texto, color, tamaño, parámetros), asistente de IA que edita con lenguaje natural, y cálculo exacto de filamento, tiempo y costo a partir del rebanado real. **Hoy está oculto en el panel** (`adminFeatures.lab` en `apps/web/lib/admin/features.ts`); sus rutas y su código siguen ahí.
 
 Lo que **no** hace: no envía trabajos a la impresora. Se imprime desde Bambu Studio o Bambu Handy con el 3MF que genera el sistema.
@@ -41,8 +41,10 @@ Navegador ──▶ Next.js 16 en Vercel (tienda, admin, Lab, API, IA)
 ```
 apps/web/
   app/(store)/          tienda pública
+  app/(store)/blog/     notas públicas
   app/(auth)/           login, registro, recuperar contraseña
   app/admin/            panel comercial
+  app/admin/blog/       secciones y notas del blog
   app/admin/lab/        Lab (oculto por bandera)
   app/admin/calculadora/ calculadora de costos con fórmulas a la vista
   components/store/     UI de la tienda (diseño propio, sin shadcn)
@@ -169,7 +171,7 @@ La tienda tiene una identidad propia definida en `spec.md` §5.1. Respétala exa
 - Fotos: las de estudio llevan fondo marino. Sobre una foto oscura solo se funde marino, nunca crema. El hero funde la foto con una máscara y por eso exige fondo marino.
 - Lo memorable es el hero: el objeto 3D imprimiéndose capa por capa y el personalizador vivo. Todo lo demás queda sobrio.
 - La portada le habla a quien compra: qué puede pedir, cuánto cuesta y cómo le llega. Milímetros, materiales, impresora y colores cargados van en «Preguntas», no en el hero ni en secciones propias. El hero llena la pantalla exacta y la barra de navegación va encima de él, transparente hasta que la página se mueve.
-- Prohibido: etiquetas en mayúsculas sobre los títulos, resaltar una palabra del titular en otro color, flechas "→" en botones, numeración 01/02/03 fuera de "Cómo funciona", animaciones de aparición por sección, tarjetas idénticas con sombra gris y cualquier paleta crema con terracota.
+- Prohibido: etiquetas en mayúsculas sobre los títulos, resaltar una palabra del titular en otro color (excepción: en el hero, el cierre del lema «otra dimensión.» va en naranja; decisión 0010), flechas "→" en botones, numeración 01/02/03 fuera de "Cómo funciona", animaciones de aparición por sección, tarjetas idénticas con sombra gris y cualquier paleta crema con terracota.
 - shadcn/ui solo en el admin.
 - Calidad mínima: responsive desde 360 px, foco visible, `prefers-reduced-motion`, contraste AA, compra posible sin el 3D.
 

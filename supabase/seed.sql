@@ -224,7 +224,7 @@ insert into public.site_content (section, sort, is_visible, draft, published, pu
 select section, sort, true, content::jsonb, content::jsonb, now()
 from (values
   ('announcement', 0, '{"text":"Pedidos para Navidad hasta el 18 de diciembre."}'),
-  ('hero', 1, '{"title":"Tu imaginación en otra dimensión.","subtitle":"Un taller chico en México. Hacemos regalos, piezas de temporada y refacciones. El precio que ves es el que pagas.","product_slug":"nacimiento-navideno-con-pesebre","default_text":"Mateo","mode":"image","image_url":"","image_alt":"Nacimiento blanco con pesebre iluminado y las figuras alrededor","colors":[{"name":"Marfil","hex":"#F3EFE4"},{"name":"Negro","hex":"#1C1C1C"},{"name":"Azul","hex":"#1F4FD8"},{"name":"Rojo","hex":"#C53434"},{"name":"Verde","hex":"#2F7D4A"}]}'),
+  ('hero', 1, '{"title":"Tu imaginación en otra dimensión.","subtitle":"Un taller chico en México. Hacemos regalos, piezas de temporada y refacciones. El precio que ves es el que pagas.","product_slug":"nacimiento-navideno-con-pesebre","default_text":"Mateo","mode":"image","image_url":"/catalogo/hero-arbol-b.png","image_alt":"Árbol de Navidad con la esfera Juan, el bastón Kenia y la huella Venus","colors":[{"name":"Marfil","hex":"#F3EFE4"},{"name":"Negro","hex":"#1C1C1C"},{"name":"Azul","hex":"#1F4FD8"},{"name":"Rojo","hex":"#C53434"},{"name":"Verde","hex":"#2F7D4A"}]}'),
   ('season', 2, '{"collection_slug":"navidad"}'),
   ('featured', 3, '{"title":"Lo más pedido"}'),
   ('how', 4, '{"title":"Cómo funciona","steps":[{"title":"Eliges","body":"Un llavero, un adorno o un cortador del catálogo."},{"title":"Personalizas","body":"Escribes el nombre y ves la pieza antes de pagar."},{"title":"Pagas","body":"Tarjeta, OXXO o SPEI. El precio no sube después."},{"title":"Lo recibes","body":"Lo imprimimos y lo recoges o te lo enviamos."}]}'),
@@ -339,7 +339,7 @@ where public.site_content.section = s.section;
 update public.site_content set is_visible = true where section = 'workshop';
 
 -- Banner de la temporada de Navidad (ilustración en /public; el admin puede subir una foto).
-update public.collections set hero_image = '/catalogo/navidad-arboles.jpg'
+update public.collections set hero_image = '/catalogo/navidad-piezas.jpg'
 where slug = 'navidad';
 
 -- Manifiestos de los paramétricos propios (migración 20261117000009). Solo llena los vacíos.
