@@ -4,7 +4,7 @@
  * y `priceForChannel`, así la calculadora y el resto del sistema nunca dan números distintos.
  */
 import {
-  machineRateCentsPerHour,
+  energyCentsPerHour,
   type PricingSettings,
   type RoundingMode,
   type SalesChannel,
@@ -39,7 +39,8 @@ export type CalculatorInput = {
 
   printerPowerWatts: number;
   electricityCentsPerKwh: number;
-  machineWearCentsPerHour: number;
+  /** Luz + uso de la impresora, todo incluido. El desgaste es lo que queda después de la luz. */
+  machineRateCentsPerHour: number;
 
   packagingCents: number;
   hardwareCents: number;
@@ -53,7 +54,7 @@ export type CalculatorInput = {
 };
 
 export type CalculatorResult = {
-  /** Configuración con los valores capturados; la tarifa de máquina ya es desgaste + energía. */
+  /** Configuración con los valores capturados; el desgaste es tarifa de máquina − energía. */
   settings: PricingSettings;
   cost: CostBreakdown;
   /** Un precio por canal, en el orden de la configuración. */
@@ -73,7 +74,7 @@ export function calculatorDefaults(
     laborRateCentsPerMin: settings.labor_rate_cents_per_min,
     printerPowerWatts: settings.printer_power_watts,
     electricityCentsPerKwh: settings.electricity_cents_per_kwh,
-    machineWearCentsPerHour: settings.machine_wear_cents_per_hour,
+    machineRateCentsPerHour: settings.machine_rate_cents_per_hour,
     packagingCents: 0,
     hardwareCents: 0,
     otherCents: 0,
@@ -87,15 +88,16 @@ export function calculatorDefaults(
 
 /** La configuración guardada con los valores de la calculadora encima. Las comisiones por canal no cambian. */
 export function calculatorSettings(input: CalculatorInput, base: PricingSettings): PricingSettings {
-  const parts = {
-    printer_power_watts: positive(input.printerPowerWatts),
-    electricity_cents_per_kwh: positive(input.electricityCentsPerKwh),
-    machine_wear_cents_per_hour: positive(input.machineWearCentsPerHour),
-  };
+  const printer_power_watts = positive(input.printerPowerWatts);
+  const electricity_cents_per_kwh = positive(input.electricityCentsPerKwh);
+  const machine_rate_cents_per_hour = Math.round(positive(input.machineRateCentsPerHour));
+  const energy = Math.round(energyCentsPerHour({ printer_power_watts, electricity_cents_per_kwh }));
   return {
     ...base,
-    ...parts,
-    machine_rate_cents_per_hour: machineRateCentsPerHour(parts),
+    printer_power_watts,
+    electricity_cents_per_kwh,
+    machine_rate_cents_per_hour,
+    machine_wear_cents_per_hour: Math.max(0, machine_rate_cents_per_hour - energy),
     labor_rate_cents_per_min: positive(input.laborRateCentsPerMin),
     waste_pct: positive(input.wastePct),
     margin_pct: positive(input.marginPct),

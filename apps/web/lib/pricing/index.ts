@@ -50,7 +50,19 @@ export type PriceQuote = {
   commissionCents: number;
   netCents: number;
   profitCents: number;
+  /** Ganancia sobre el costo, en %. null si el costo es 0. */
+  profitPctOnCost: number | null;
+  /** Ganancia sobre el neto (precio − comisión), en %. null si el neto es 0. */
+  profitPctOnNet: number | null;
 };
+
+/** Porcentajes de ganancia con un decimal. */
+export function profitPercents(profitCents: number, costCents: number, netCents: number) {
+  return {
+    profitPctOnCost: costCents > 0 ? Math.round((profitCents / costCents) * 1000) / 10 : null,
+    profitPctOnNet: netCents > 0 ? Math.round((profitCents / netCents) * 1000) / 10 : null,
+  };
+}
 
 const nonNegative = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
@@ -66,7 +78,10 @@ export function computeCost(input: CostInput, settings: PricingSettings): CostBr
   const wasteFactor = 1 + settings.waste_pct / 100;
   const slots = input.slots.map((slot) => {
     const grams = nonNegative(slot.modelGrams) + nonNegative(slot.purgeGrams);
-    return { ...slot, costCents: Math.round(((grams * nonNegative(slot.costPerKgCents)) / 1000) * wasteFactor) };
+    return {
+      ...slot,
+      costCents: Math.round(((grams * nonNegative(slot.costPerKgCents)) / 1000) * wasteFactor),
+    };
   });
   const model = input.slots.reduce((sum, slot) => sum + nonNegative(slot.modelGrams), 0);
   const purge = input.slots.reduce((sum, slot) => sum + nonNegative(slot.purgeGrams), 0);
@@ -78,7 +93,8 @@ export function computeCost(input: CostInput, settings: PricingSettings): CostBr
   // La tarifa de máquina manda (la comparten SQL y el worker); la luz es la parte de ese total que se explica con watts y kWh.
   const energyCents = Math.min(machineCents, Math.round(hours * energyCentsPerHour(settings)));
   const minutes =
-    nonNegative(input.designMinutes ?? settings.default_design_minutes) + nonNegative(input.postMinutes ?? settings.default_post_minutes);
+    nonNegative(input.designMinutes ?? settings.default_design_minutes) +
+    nonNegative(input.postMinutes ?? settings.default_post_minutes);
   const laborCents = Math.round(minutes * settings.labor_rate_cents_per_min);
   const licenseCents = Math.round(nonNegative(input.licenseCentsPerUnit ?? 0));
   const extrasCents = Math.round(nonNegative(input.extrasCentsPerUnit ?? 0));
@@ -125,18 +141,37 @@ export function roundPrice(cents: number, mode: RoundingMode): number {
 }
 
 /** precio = redondeo(max(costo × (1 + margen), mínimo) / (1 − comisión)). */
-export function priceForChannel(costCents: number, settings: PricingSettings, channel: SalesChannel): PriceQuote {
+export function priceForChannel(
+  costCents: number,
+  settings: PricingSettings,
+  channel: SalesChannel,
+): PriceQuote {
   const commissionPct = settings.channels[channel];
-  const baseCents = Math.max(Math.round(costCents * (1 + settings.margin_pct / 100)), settings.min_order_cents);
+  const baseCents = Math.max(
+    Math.round(costCents * (1 + settings.margin_pct / 100)),
+    settings.min_order_cents,
+  );
   const divisor = 1 - Math.min(commissionPct, 99) / 100;
   const priceCents = roundPrice(baseCents / divisor, settings.rounding);
   const commissionCents = Math.round((priceCents * commissionPct) / 100);
   const netCents = priceCents - commissionCents;
-  return { channel, commissionPct, baseCents, priceCents, commissionCents, netCents, profitCents: netCents - costCents };
+  const profitCents = netCents - costCents;
+  return {
+    channel,
+    commissionPct,
+    baseCents,
+    priceCents,
+    commissionCents,
+    netCents,
+    profitCents,
+    ...profitPercents(profitCents, costCents, netCents),
+  };
 }
 
 export function priceAllChannels(costCents: number, settings: PricingSettings): PriceQuote[] {
-  return (Object.keys(settings.channels) as SalesChannel[]).map((channel) => priceForChannel(costCents, settings, channel));
+  return (Object.keys(settings.channels) as SalesChannel[]).map((channel) =>
+    priceForChannel(costCents, settings, channel),
+  );
 }
 
 /** Cantidad N en v1: lineal (N × una pieza). El precio unitario ya viene redondeado. */
@@ -165,7 +200,12 @@ export type MarginReport = {
 };
 
 /** Compara el precio publicado con el costo del rebanado de referencia. */
-export function marginReport(priceCents: number, costCents: number, settings: PricingSettings, channel: SalesChannel = "web"): MarginReport {
+export function marginReport(
+  priceCents: number,
+  costCents: number,
+  settings: PricingSettings,
+  channel: SalesChannel = "web",
+): MarginReport {
   const commissionCents = Math.round((priceCents * settings.channels[channel]) / 100);
   const profitCents = priceCents - commissionCents - costCents;
   const suggestedCents = priceForChannel(costCents, settings, channel).priceCents;
@@ -182,32 +222,53 @@ export function marginReport(priceCents: number, costCents: number, settings: Pr
     costCents,
     commissionCents,
     profitCents,
-    marginPct: costCents > 0 ? Math.round((profitCents / costCents) * 1000) / 10 : null,
+    marginPct: profitPercents(profitCents, costCents, priceCents - commissionCents).profitPctOnCost,
     suggestedCents,
     status,
   };
 }
 
 /** ¿El costo real de un pedido personalizado supera la referencia más allá del umbral? (§5.6) */
-export function needsCostReview(actualCostCents: number, referenceCostCents: number, settings: PricingSettings) {
+export function needsCostReview(
+  actualCostCents: number,
+  referenceCostCents: number,
+  settings: PricingSettings,
+) {
   if (referenceCostCents <= 0) return actualCostCents > 0;
   return actualCostCents > referenceCostCents * (1 + settings.cost_overrun_review_pct / 100);
 }
 
 // --- Cotización instantánea por volumen (§9.3) ---
 
-export type CalibrationSample = { volumeCm3: number; densityGCm3: number; modelGrams: number; printSeconds: number };
+export type CalibrationSample = {
+  volumeCm3: number;
+  densityGCm3: number;
+  modelGrams: number;
+  printSeconds: number;
+};
 
-export type Calibration = { fillFactor: number; secondsPerGram: number; samples: number; meanErrorPct: number | null };
+export type Calibration = {
+  fillFactor: number;
+  secondsPerGram: number;
+  samples: number;
+  meanErrorPct: number | null;
+};
 
 /**
  * Regresión por el origen: gramos ≈ factor × (volumen × densidad) y segundos ≈ k × gramos.
  * Con menos de 3 rebanados se queda con los valores de configuración.
  */
 export function calibrate(samples: CalibrationSample[], settings: PricingSettings): Calibration {
-  const valid = samples.filter((sample) => sample.volumeCm3 > 0 && sample.densityGCm3 > 0 && sample.modelGrams > 0);
+  const valid = samples.filter(
+    (sample) => sample.volumeCm3 > 0 && sample.densityGCm3 > 0 && sample.modelGrams > 0,
+  );
   if (valid.length < 3) {
-    return { fillFactor: settings.quote_fill_factor, secondsPerGram: settings.quote_seconds_per_gram, samples: valid.length, meanErrorPct: null };
+    return {
+      fillFactor: settings.quote_fill_factor,
+      secondsPerGram: settings.quote_seconds_per_gram,
+      samples: valid.length,
+      meanErrorPct: null,
+    };
   }
   let xy = 0;
   let xx = 0;
@@ -228,8 +289,14 @@ export function calibrate(samples: CalibrationSample[], settings: PricingSetting
     const predicted = sample.volumeCm3 * sample.densityGCm3 * fillFactor;
     return Math.abs(predicted - sample.modelGrams) / sample.modelGrams;
   });
-  const meanErrorPct = Math.round((errors.reduce((sum, value) => sum + value, 0) / errors.length) * 1000) / 10;
-  return { fillFactor: round4(fillFactor), secondsPerGram: Math.round(secondsPerGram), samples: valid.length, meanErrorPct };
+  const meanErrorPct =
+    Math.round((errors.reduce((sum, value) => sum + value, 0) / errors.length) * 1000) / 10;
+  return {
+    fillFactor: round4(fillFactor),
+    secondsPerGram: Math.round(secondsPerGram),
+    samples: valid.length,
+    meanErrorPct,
+  };
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -252,7 +319,13 @@ export type VolumeQuote = {
 
 /** Estimado sin rebanar. Se muestra como rango ± `quote_range_pct` y marcado «estimado». */
 export function quoteFromVolume(
-  input: { volumeCm3: number; densityGCm3?: number; costPerKgCents?: number; qty?: number; channel?: SalesChannel },
+  input: {
+    volumeCm3: number;
+    densityGCm3?: number;
+    costPerKgCents?: number;
+    qty?: number;
+    channel?: SalesChannel;
+  },
   calibration: Pick<Calibration, "fillFactor" | "secondsPerGram">,
   settings: PricingSettings,
 ): VolumeQuote {
@@ -263,7 +336,13 @@ export function quoteFromVolume(
   const channel = input.channel ?? "web";
   const range = settings.quote_range_pct / 100;
   const costAt = (factor: number) =>
-    computeCost({ slots: [{ slot: 1, modelGrams: grams * factor, purgeGrams: 0, costPerKgCents }], printSeconds: printSeconds * factor }, settings);
+    computeCost(
+      {
+        slots: [{ slot: 1, modelGrams: grams * factor, purgeGrams: 0, costPerKgCents }],
+        printSeconds: printSeconds * factor,
+      },
+      settings,
+    );
   const cost = costAt(1);
   return {
     grams,

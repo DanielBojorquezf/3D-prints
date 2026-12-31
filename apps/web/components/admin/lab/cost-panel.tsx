@@ -40,7 +40,16 @@ const duration = (seconds: number) => {
   return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
 };
 
-export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, pricing, licenseCentsPerUnit, profileName }: Props) {
+export function CostPanel({
+  modelId,
+  versionId,
+  slice,
+  filaments,
+  filamentMap,
+  pricing,
+  licenseCentsPerUnit,
+  profileName,
+}: Props) {
   const [qty, setQty] = useState(1);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -50,7 +59,9 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
     if (!slice) return [];
     return slice.slots.map((slot, index) => {
       const filament =
-        filaments.find((item) => item.id === slot.filamentId) ?? filaments.find((item) => item.id === mappedIds[index]) ?? null;
+        filaments.find((item) => item.id === slot.filamentId) ??
+        filaments.find((item) => item.id === mappedIds[index]) ??
+        null;
       return { ...slot, filament };
     });
   }, [slice, filaments, mappedIds]);
@@ -63,7 +74,8 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
           slot: row.slot,
           modelGrams: row.modelGrams,
           purgeGrams: row.purgeGrams,
-          costPerKgCents: row.filament?.costPerKgCents ?? pricing.default_filament_cost_per_kg_cents,
+          costPerKgCents:
+            row.filament?.costPerKgCents ?? pricing.default_filament_cost_per_kg_cents,
         })),
         printSeconds: slice.printSeconds,
         licenseCentsPerUnit,
@@ -84,7 +96,8 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
     return (
       <div className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          Todavía no hay rebanado para esta versión. Los gramos, la purga y el tiempo salen de OrcaSlicer con el perfil {profileName ? `«${profileName}»` : "por defecto"}.
+          Todavía no hay rebanado para esta versión. Los gramos, la purga y el tiempo salen de
+          OrcaSlicer con el perfil {profileName ? `«${profileName}»` : "por defecto"}.
         </p>
         <Button type="button" size="sm" onClick={slice_} disabled={pending}>
           {pending ? "Encolando…" : "Rebanar versión"}
@@ -110,21 +123,36 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
           <tbody className="tabular-nums">
             {rows.map((row) => {
               const need = (row.modelGrams + row.purgeGrams) * qty;
-              const short = row.filament?.stock_g !== null && row.filament?.stock_g !== undefined && row.filament.stock_g < need;
+              const short =
+                row.filament?.stock_g !== null &&
+                row.filament?.stock_g !== undefined &&
+                row.filament.stock_g < need;
               return (
                 <tr key={row.slot} className="border-t">
                   <td className="py-1.5 pr-2">{row.slot}</td>
                   <td className="py-1.5 pr-2">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="size-3 rounded-full border" style={{ background: row.filament?.hex ?? "#CDD5DD" }} aria-hidden />
+                      <span
+                        className="size-3 rounded-full border"
+                        style={{ background: row.filament?.hex ?? "#CDD5DD" }}
+                        aria-hidden
+                      />
                       {row.filament?.name ?? "Sin asignar"}
-                      {row.parts.length ? <span className="text-xs text-muted-foreground">({row.parts.join(", ")})</span> : null}
+                      {row.parts.length ? (
+                        <span className="text-xs text-muted-foreground">
+                          ({row.parts.join(", ")})
+                        </span>
+                      ) : null}
                     </span>
                   </td>
                   <td className="py-1.5 pr-2 text-right">{grams(row.modelGrams)}</td>
                   <td className="py-1.5 pr-2 text-right">{grams(row.purgeGrams)}</td>
-                  <td className={`py-1.5 text-right ${short ? "font-medium text-destructive" : ""}`}>
-                    {row.filament?.stock_g === null || row.filament?.stock_g === undefined ? "—" : grams(row.filament.stock_g)}
+                  <td
+                    className={`py-1.5 text-right ${short ? "font-medium text-destructive" : ""}`}
+                  >
+                    {row.filament?.stock_g === null || row.filament?.stock_g === undefined
+                      ? "—"
+                      : grams(row.filament.stock_g)}
                     {short ? " · falta" : ""}
                   </td>
                 </tr>
@@ -171,7 +199,9 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
 
       <div>
         <div className="mb-1 flex items-center gap-2">
-          <h4 className="text-xs font-medium text-muted-foreground">Precio sugerido (margen {pricing.margin_pct}%)</h4>
+          <h4 className="text-xs font-medium text-muted-foreground">
+            Precio sugerido (margen {pricing.margin_pct}%)
+          </h4>
           <label className="ml-auto flex items-center gap-1.5 text-xs">
             Cantidad
             <Input
@@ -179,7 +209,9 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
               min={1}
               max={500}
               value={qty}
-              onChange={(event) => setQty(Math.max(1, Math.min(500, Number(event.target.value) || 1)))}
+              onChange={(event) =>
+                setQty(Math.max(1, Math.min(500, Number(event.target.value) || 1)))
+              }
               className="h-7 w-16"
             />
           </label>
@@ -188,7 +220,9 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
           <thead className="text-xs text-muted-foreground">
             <tr>
               <th className="py-1 font-medium">Canal</th>
-              <th className="py-1 text-right font-medium">Precio{qty > 1 ? ` × ${qty}` : ""}</th>
+              <th className="py-1 text-right font-medium">
+                Precio sugerido{qty > 1 ? ` × ${qty}` : ""}
+              </th>
               <th className="py-1 text-right font-medium">Comisión</th>
               <th className="py-1 text-right font-medium">Ganancia</th>
             </tr>
@@ -201,7 +235,12 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
                   <td className="py-1">{channelLabels[quote.channel]}</td>
                   <td className="py-1 text-right font-medium">{formatPesos(total.priceCents)}</td>
                   <td className="py-1 text-right">{formatPesos(total.commissionCents)}</td>
-                  <td className="py-1 text-right">{formatPesos(total.profitCents)}</td>
+                  <td className="py-1 text-right">
+                    {formatPesos(total.profitCents)}
+                    {quote.profitPctOnCost !== null ? (
+                      <span className="text-muted-foreground"> · {quote.profitPctOnCost}%</span>
+                    ) : null}
+                  </td>
                 </tr>
               );
             })}
@@ -211,10 +250,26 @@ export function CostPanel({ modelId, versionId, slice, filaments, filamentMap, p
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
-          {slice.source === "orcaslicer" ? "Rebanado con OrcaSlicer" : slice.source === "estimate" ? "Estimación sin rebanar" : "Datos capturados a mano"} ·{" "}
-          {new Date(slice.createdAt).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "short", timeStyle: "short" })}
+          {slice.source === "orcaslicer"
+            ? "Rebanado con OrcaSlicer"
+            : slice.source === "estimate"
+              ? "Estimación sin rebanar"
+              : "Datos capturados a mano"}{" "}
+          ·{" "}
+          {new Date(slice.createdAt).toLocaleString("es-MX", {
+            timeZone: "America/Mexico_City",
+            dateStyle: "short",
+            timeStyle: "short",
+          })}
         </span>
-        <Button type="button" size="sm" variant="outline" className="ml-auto h-7" onClick={slice_} disabled={pending}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="ml-auto h-7"
+          onClick={slice_}
+          disabled={pending}
+        >
           Volver a rebanar
         </Button>
         {notice ? <span className="w-full">{notice}</span> : null}

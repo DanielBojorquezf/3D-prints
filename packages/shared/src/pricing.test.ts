@@ -22,9 +22,9 @@ describe("tarifa de máquina", () => {
       name: "valores de fábrica",
       watts: 150,
       kwhCents: 300,
-      wearCents: 955,
+      wearCents: 1455,
       energy: 45,
-      rate: 1000,
+      rate: 1500,
     },
     { name: "sin luz", watts: 0, kwhCents: 300, wearCents: 800, energy: 0, rate: 800 },
     {
@@ -68,7 +68,7 @@ describe("tarifa de máquina", () => {
       electricity_cents_per_kwh: 600,
       machine_rate_cents_per_hour: 1,
     };
-    expect(withMachineRate(edited)).toEqual({ ...edited, machine_rate_cents_per_hour: 1045 });
+    expect(withMachineRate(edited)).toEqual({ ...edited, machine_rate_cents_per_hour: 1545 });
   });
 });
 

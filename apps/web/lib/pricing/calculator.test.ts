@@ -38,23 +38,23 @@ describe("calculate", () => {
     };
   }[] = [
     {
-      // material 30 × 400/1000 × 1.08 = 12.96; luz 1.5 h × 0.15 kW × 3.00 = 0.675 → 0.68; máquina 1.5 × 10 = 15.00
+      // material 30 × 400/1000 × 1.08 = 12.96; luz 1.5 h × 0.15 kW × 3.00 = 0.675 → 0.68; máquina 1.5 × 15 = 22.50
       name: "pieza de un color, 1 h 30 min, valores de fábrica",
       input: base,
       expected: {
         filament: 1296,
         energy: 68,
-        wear: 1432,
+        wear: 2182,
         labor: 1500,
         extras: 0,
         license: 0,
-        cost: 4296,
-        web: 9900,
-        ml: 12900,
+        cost: 5046,
+        web: 11900,
+        ml: 13900,
       },
     },
     {
-      // material (12 + 0 + 2.4 + 3.8) × 0.4 × 1.08 → 518 + 268; máquina 85/60 × 10 = 14.17
+      // material (12 + 0 + 2.4 + 3.8) × 0.4 × 1.08 → 518 + 268; máquina 85/60 × 15 = 21.25
       name: "adorno de 2 colores con purga, 85 min",
       input: {
         ...base,
@@ -67,11 +67,11 @@ describe("calculate", () => {
       expected: {
         filament: 786,
         energy: 64,
-        wear: 1353,
+        wear: 2061,
         labor: 1500,
         extras: 0,
         license: 0,
-        cost: 3703,
+        cost: 4411,
         web: 9900,
         ml: 12900,
       },
@@ -89,13 +89,13 @@ describe("calculate", () => {
       expected: {
         filament: 1296,
         energy: 68,
-        wear: 1432,
+        wear: 2182,
         labor: 1500,
         extras: 975,
         license: 1500,
-        cost: 6771,
-        web: 14900,
-        ml: 18900,
+        cost: 7521,
+        web: 16900,
+        ml: 20900,
       },
     },
     {
@@ -110,7 +110,7 @@ describe("calculate", () => {
         laborRateCentsPerMin: 400,
         printerPowerWatts: 200,
         electricityCentsPerKwh: 650,
-        machineWearCentsPerHour: 1200,
+        machineRateCentsPerHour: 1330,
         wastePct: 10,
         marginPct: 80,
         rounding: "to_10",
@@ -193,7 +193,7 @@ describe("calculate", () => {
 });
 
 describe("calculatorSettings", () => {
-  it("la tarifa de máquina es desgaste + energía y las comisiones no cambian", () => {
+  it("la tarifa de máquina es la capturada y el desgaste es lo que queda después de la luz", () => {
     const stored: PricingSettings = {
       ...settings,
       channels: { ...settings.channels, mercadolibre: 22 },
@@ -203,11 +203,12 @@ describe("calculatorSettings", () => {
         ...base,
         printerPowerWatts: 300,
         electricityCentsPerKwh: 500,
-        machineWearCentsPerHour: 800,
+        machineRateCentsPerHour: 950,
       },
       stored,
     );
     expect(result.machine_rate_cents_per_hour).toBe(950);
+    expect(result.machine_wear_cents_per_hour).toBe(800);
     expect(result.channels).toEqual(stored.channels);
   });
 
@@ -218,7 +219,7 @@ describe("calculatorSettings", () => {
         marginPct: Number.NaN,
         wastePct: -3,
         minPriceCents: -1,
-        machineWearCentsPerHour: Number.NaN,
+        machineRateCentsPerHour: Number.NaN,
       },
       settings,
     );
@@ -227,7 +228,7 @@ describe("calculatorSettings", () => {
       waste_pct: 0,
       min_order_cents: 0,
       machine_wear_cents_per_hour: 0,
-      machine_rate_cents_per_hour: 45,
+      machine_rate_cents_per_hour: 0,
     });
   });
 });
@@ -236,13 +237,13 @@ describe("calculatorTotals", () => {
   it("multiplica por la cantidad", () => {
     const result = calculate({ ...base, qty: 5 }, settings);
     const { quote, totals } = calculatorTotals(result, "mercadolibre");
-    expect(quote.priceCents).toBe(12900);
+    expect(quote.priceCents).toBe(13900);
     expect(totals).toEqual({
       qty: 5,
-      priceCents: 64500,
-      costCents: 21480,
-      commissionCents: 11610,
-      profitCents: 31410,
+      priceCents: 69500,
+      costCents: 25230,
+      commissionCents: 12510,
+      profitCents: 31760,
     });
   });
 
@@ -270,8 +271,8 @@ describe("extrasCents y costShares", () => {
       "labor",
       "extras",
     ]);
-    expect(shares.map((share) => share.pct)).toEqual([30.2, 1.6, 33.3, 34.9, 0]);
-    expect(shares.reduce((sum, share) => sum + share.cents, 0)).toBe(4296);
+    expect(shares.map((share) => share.pct)).toEqual([25.7, 1.3, 43.2, 29.7, 0]);
+    expect(shares.reduce((sum, share) => sum + share.cents, 0)).toBe(5046);
   });
 
   it("sin costo no hay reparto", () => {

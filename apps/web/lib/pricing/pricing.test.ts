@@ -1,4 +1,8 @@
-import { defaultPricingSettings, type PricingSettings, type RoundingMode } from "@impresiones/shared";
+import {
+  defaultPricingSettings,
+  type PricingSettings,
+  type RoundingMode,
+} from "@impresiones/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -26,7 +30,12 @@ const pricePerGram: PricingSettings = {
 };
 
 describe("computeCost (§9.2)", () => {
-  const cases: { name: string; input: CostInput; settings: PricingSettings; expected: Record<string, number> }[] = [
+  const cases: {
+    name: string;
+    input: CostInput;
+    settings: PricingSettings;
+    expected: Record<string, number>;
+  }[] = [
     {
       name: "adorno de 2 colores, 1 h",
       input: {
@@ -37,13 +46,29 @@ describe("computeCost (§9.2)", () => {
         printSeconds: 3600,
       },
       settings,
-      expected: { filamentCents: 747, machineCents: 1000, laborCents: 1500, licenseCents: 0, costCents: 3247 },
+      expected: {
+        filamentCents: 747,
+        machineCents: 1500,
+        laborCents: 1500,
+        licenseCents: 0,
+        costCents: 3747,
+      },
     },
     {
       name: "pieza grande de 5 h con 10 min de postproceso",
-      input: { slots: [{ slot: 1, modelGrams: 120, purgeGrams: 0, costPerKgCents: 45000 }], printSeconds: 18000, postMinutes: 10 },
+      input: {
+        slots: [{ slot: 1, modelGrams: 120, purgeGrams: 0, costPerKgCents: 45000 }],
+        printSeconds: 18000,
+        postMinutes: 10,
+      },
       settings,
-      expected: { filamentCents: 5832, machineCents: 5000, laborCents: 3000, licenseCents: 0, costCents: 13832 },
+      expected: {
+        filamentCents: 5832,
+        machineCents: 7500,
+        laborCents: 3000,
+        licenseCents: 0,
+        costCents: 16332,
+      },
     },
     {
       name: "con diseño y licencia por unidad",
@@ -54,17 +79,35 @@ describe("computeCost (§9.2)", () => {
         licenseCentsPerUnit: 1500,
       },
       settings,
-      expected: { filamentCents: 864, machineCents: 500, laborCents: 4500, licenseCents: 1500, costCents: 7364 },
+      expected: {
+        filamentCents: 864,
+        machineCents: 750,
+        laborCents: 4500,
+        licenseCents: 1500,
+        costCents: 7614,
+      },
     },
     {
       name: "precio por gramo simple es un caso particular",
-      input: { slots: [{ slot: 1, modelGrams: 10, purgeGrams: 0, costPerKgCents: 30000 }], printSeconds: 5000 },
+      input: {
+        slots: [{ slot: 1, modelGrams: 10, purgeGrams: 0, costPerKgCents: 30000 }],
+        printSeconds: 5000,
+      },
       settings: pricePerGram,
-      expected: { filamentCents: 300, machineCents: 0, laborCents: 0, licenseCents: 0, costCents: 300 },
+      expected: {
+        filamentCents: 300,
+        machineCents: 0,
+        laborCents: 0,
+        licenseCents: 0,
+        costCents: 300,
+      },
     },
     {
       name: "ignora gramos negativos",
-      input: { slots: [{ slot: 1, modelGrams: -5, purgeGrams: 0, costPerKgCents: 40000 }], printSeconds: -10 },
+      input: {
+        slots: [{ slot: 1, modelGrams: -5, purgeGrams: 0, costPerKgCents: 40000 }],
+        printSeconds: -10,
+      },
       settings: pricePerGram,
       expected: { filamentCents: 0, machineCents: 0, laborCents: 0, licenseCents: 0, costCents: 0 },
     },
@@ -108,15 +151,15 @@ describe("computeCost: energía, desgaste y extras", () => {
     };
   }[] = [
     {
-      name: "1 h con los valores de fábrica: 150 W a $3.00/kWh son 45 centavos de luz",
+      name: "1 h con los valores de fábrica: $15.00 de máquina, 45 centavos de luz",
       input: { slots: oneSlot(10), printSeconds: 3600 },
       settings,
       expected: {
-        machineCents: 1000,
+        machineCents: 1500,
         energyCents: 45,
-        wearCents: 955,
+        wearCents: 1455,
         extrasCents: 0,
-        costCents: 2932,
+        costCents: 3432,
       },
     },
     {
@@ -124,11 +167,11 @@ describe("computeCost: energía, desgaste y extras", () => {
       input: { slots: oneSlot(10), printSeconds: 18000 },
       settings,
       expected: {
-        machineCents: 5000,
+        machineCents: 7500,
         energyCents: 225,
-        wearCents: 4775,
+        wearCents: 7275,
         extrasCents: 0,
-        costCents: 6932,
+        costCents: 9432,
       },
     },
     {
@@ -154,11 +197,11 @@ describe("computeCost: energía, desgaste y extras", () => {
       input: { slots: oneSlot(10), printSeconds: 3600, extrasCentsPerUnit: 1250 },
       settings,
       expected: {
-        machineCents: 1000,
+        machineCents: 1500,
         energyCents: 45,
-        wearCents: 955,
+        wearCents: 1455,
         extrasCents: 1250,
-        costCents: 4182,
+        costCents: 4682,
       },
     },
     {
@@ -166,11 +209,11 @@ describe("computeCost: energía, desgaste y extras", () => {
       input: { slots: oneSlot(10), printSeconds: 3600, extrasCentsPerUnit: -500 },
       settings,
       expected: {
-        machineCents: 1000,
+        machineCents: 1500,
         energyCents: 45,
-        wearCents: 955,
+        wearCents: 1455,
         extrasCents: 0,
-        costCents: 2932,
+        costCents: 3432,
       },
     },
     {
@@ -230,10 +273,16 @@ describe("roundPrice", () => {
 });
 
 describe("priceForChannel", () => {
-  const cases: { cost: number; channel: "web" | "mercadolibre"; config: PricingSettings; price: number; base: number }[] = [
-    { cost: 3247, channel: "web", config: settings, base: 9900, price: 9900 },
-    { cost: 3247, channel: "mercadolibre", config: settings, base: 9900, price: 12900 },
-    { cost: 13832, channel: "web", config: settings, base: 30430, price: 30900 },
+  const cases: {
+    cost: number;
+    channel: "web" | "mercadolibre";
+    config: PricingSettings;
+    price: number;
+    base: number;
+  }[] = [
+    { cost: 3747, channel: "web", config: settings, base: 9900, price: 9900 },
+    { cost: 3747, channel: "mercadolibre", config: settings, base: 9900, price: 12900 },
+    { cost: 16332, channel: "web", config: settings, base: 35930, price: 36900 },
     { cost: 300, channel: "web", config: pricePerGram, base: 300, price: 300 },
   ];
   it.each(cases)("costo $cost en $channel", ({ cost, channel, config, price, base }) => {
@@ -241,24 +290,36 @@ describe("priceForChannel", () => {
     expect(quote.baseCents).toBe(base);
     expect(quote.priceCents).toBe(price);
     expect(quote.netCents).toBe(price - quote.commissionCents);
+    expect(quote.profitCents).toBe(quote.netCents - cost);
+    expect(quote.profitPctOnCost).toBe(
+      cost > 0 ? Math.round((quote.profitCents / cost) * 1000) / 10 : null,
+    );
   });
 
   it("cambiar el margen cambia el precio sugerido", () => {
     const higher = { ...settings, margin_pct: 300 };
-    expect(priceForChannel(13832, higher, "web").priceCents).toBeGreaterThan(priceForChannel(13832, settings, "web").priceCents);
+    expect(priceForChannel(16332, higher, "web").priceCents).toBeGreaterThan(
+      priceForChannel(16332, settings, "web").priceCents,
+    );
   });
 
   it("multiplica por la cantidad", () => {
-    const quote = priceForChannel(3247, settings, "web");
-    expect(forQuantity(quote, 3247, 3)).toEqual({ qty: 3, priceCents: 29700, costCents: 9741, commissionCents: 0, profitCents: 19959 });
+    const quote = priceForChannel(3747, settings, "web");
+    expect(forQuantity(quote, 3747, 3)).toEqual({
+      qty: 3,
+      priceCents: 29700,
+      costCents: 11241,
+      commissionCents: 0,
+      profitCents: 18459,
+    });
   });
 });
 
 describe("marginReport", () => {
   const cases: { price: number; cost: number; status: string }[] = [
-    { price: 18900, cost: 3247, status: "ok" },
-    { price: 9000, cost: 3247, status: "below_minimum" },
-    { price: 3000, cost: 3247, status: "loss" },
+    { price: 18900, cost: 3747, status: "ok" },
+    { price: 9000, cost: 3747, status: "below_minimum" },
+    { price: 3000, cost: 3747, status: "loss" },
     { price: 10000, cost: 6000, status: "below_suggested" },
   ];
   it.each(cases)("precio $price contra costo $cost: $status", ({ price, cost, status }) => {
@@ -283,7 +344,12 @@ describe("cotización por volumen (§9.3)", () => {
   });
 
   it("calibra el factor de relleno con los rebanados", () => {
-    expect(calibrate(samples, settings)).toEqual({ fillFactor: 0.4, secondsPerGram: 150, samples: 3, meanErrorPct: 0 });
+    expect(calibrate(samples, settings)).toEqual({
+      fillFactor: 0.4,
+      secondsPerGram: 150,
+      samples: 3,
+      meanErrorPct: 0,
+    });
   });
 
   it("con menos de 3 rebanados usa la configuración", () => {
@@ -291,10 +357,14 @@ describe("cotización por volumen (§9.3)", () => {
   });
 
   it("da un rango alrededor del estimado", () => {
-    const quote = quoteFromVolume({ volumeCm3: 10 }, { fillFactor: 0.4, secondsPerGram: 150 }, settings);
+    const quote = quoteFromVolume(
+      { volumeCm3: 10 },
+      { fillFactor: 0.4, secondsPerGram: 150 },
+      settings,
+    );
     expect(quote.grams).toBe(4.96);
     expect(quote.printSeconds).toBe(744);
-    expect(quote.cost.costCents).toBe(1921);
+    expect(quote.cost.costCents).toBe(2024);
     expect(quote.price.priceCents).toBe(9900);
     expect(quote.low.priceCents).toBeLessThanOrEqual(quote.price.priceCents);
     expect(quote.high.priceCents).toBeGreaterThanOrEqual(quote.price.priceCents);

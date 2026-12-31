@@ -31,7 +31,14 @@ type NumberKey = {
   [K in keyof PricingSettings]: PricingSettings[K] extends number ? K : never;
 }[keyof PricingSettings];
 
-type Field = { key: NumberKey; label: string; hint: string; money?: boolean; step?: number; suffix?: string };
+type Field = {
+  key: NumberKey;
+  label: string;
+  hint: string;
+  money?: boolean;
+  step?: number;
+  suffix?: string;
+};
 
 const groups: { title: string; fields: Field[]; machine?: boolean }[] = [
   {
@@ -55,7 +62,7 @@ const groups: { title: string; fields: Field[]; machine?: boolean }[] = [
       {
         key: "machine_wear_cents_per_hour",
         label: "Desgaste de máquina por hora",
-        hint: "Boquilla, cama, mantenimiento y amortización de la P2S, sin la luz.",
+        hint: "Lo que queda de la tarifa de $15.00/h después de la luz: boquilla, cama, mantenimiento y amortización.",
         money: true,
         suffix: "/h",
       },
@@ -90,36 +97,95 @@ const groups: { title: string; fields: Field[]; machine?: boolean }[] = [
   {
     title: "Filamento",
     fields: [
-      { key: "waste_pct", label: "Merma", hint: "Porcentaje extra sobre pieza + purga por impresiones fallidas, pruebas y restos de carrete.", step: 0.5, suffix: "%" },
-      { key: "default_filament_cost_per_kg_cents", label: "Costo por kg si falta", hint: "Se usa cuando un filamento no tiene costo capturado en Inventario.", money: true, suffix: "/kg" },
-      { key: "default_density_g_cm3", label: "Densidad por defecto", hint: "PLA ≈ 1.24 g/cm³, PETG ≈ 1.27. Solo para la cotización por volumen.", step: 0.01, suffix: "g/cm³" },
+      {
+        key: "waste_pct",
+        label: "Merma",
+        hint: "Porcentaje extra sobre pieza + purga por impresiones fallidas, pruebas y restos de carrete.",
+        step: 0.5,
+        suffix: "%",
+      },
+      {
+        key: "default_filament_cost_per_kg_cents",
+        label: "Costo por kg si falta",
+        hint: "Se usa cuando un filamento no tiene costo capturado en Inventario.",
+        money: true,
+        suffix: "/kg",
+      },
+      {
+        key: "default_density_g_cm3",
+        label: "Densidad por defecto",
+        hint: "PLA ≈ 1.24 g/cm³, PETG ≈ 1.27. Solo para la cotización por volumen.",
+        step: 0.01,
+        suffix: "g/cm³",
+      },
     ],
   },
   {
     title: "Margen y precio",
     fields: [
-      { key: "margin_pct", label: "Margen sobre costo", hint: "120% significa que el precio base es 2.2 veces el costo.", step: 1, suffix: "%" },
-      { key: "min_order_cents", label: "Precio mínimo por pieza", hint: "Ninguna pieza se vende por debajo de esto, aunque el costo sea bajo.", money: true },
-      { key: "cost_overrun_review_pct", label: "Revisión por sobrecosto", hint: "Si el costo real de un pedido personalizado supera la referencia por más de este porcentaje, se marca para revisión. El cliente nunca paga más.", step: 1, suffix: "%" },
+      {
+        key: "margin_pct",
+        label: "Margen sobre costo",
+        hint: "120% significa que el precio base es 2.2 veces el costo.",
+        step: 1,
+        suffix: "%",
+      },
+      {
+        key: "min_order_cents",
+        label: "Precio mínimo por pieza",
+        hint: "Ninguna pieza se vende por debajo de esto, aunque el costo sea bajo.",
+        money: true,
+      },
+      {
+        key: "cost_overrun_review_pct",
+        label: "Revisión por sobrecosto",
+        hint: "Si el costo real de un pedido personalizado supera la referencia por más de este porcentaje, se marca para revisión. El cliente nunca paga más.",
+        step: 1,
+        suffix: "%",
+      },
     ],
   },
   {
     title: "Cotización instantánea por volumen",
     fields: [
-      { key: "quote_fill_factor", label: "Factor de llenado", hint: "Gramos ≈ volumen × densidad × factor. Se recalibra solo con los rebanados reales.", step: 0.01 },
-      { key: "quote_seconds_per_gram", label: "Segundos por gramo", hint: "Tiempo de impresión aproximado por gramo de pieza.", step: 1, suffix: "s/g" },
-      { key: "quote_range_pct", label: "Rango de la cotización", hint: "Se muestra un rango de ± este porcentaje porque no se ha rebanado.", step: 1, suffix: "%" },
+      {
+        key: "quote_fill_factor",
+        label: "Factor de llenado",
+        hint: "Gramos ≈ volumen × densidad × factor. Se recalibra solo con los rebanados reales.",
+        step: 0.01,
+      },
+      {
+        key: "quote_seconds_per_gram",
+        label: "Segundos por gramo",
+        hint: "Tiempo de impresión aproximado por gramo de pieza.",
+        step: 1,
+        suffix: "s/g",
+      },
+      {
+        key: "quote_range_pct",
+        label: "Rango de la cotización",
+        hint: "Se muestra un rango de ± este porcentaje porque no se ha rebanado.",
+        step: 1,
+        suffix: "%",
+      },
     ],
   },
 ];
 
 const example = { modelGrams: [12, 2.4], purgeGrams: [0, 3.8], printSeconds: 85 * 60 };
 
-export function PricingForm({ initial, filamentCostPerKgCents }: { initial: PricingSettings; filamentCostPerKgCents: number }) {
+export function PricingForm({
+  initial,
+  filamentCostPerKgCents,
+}: {
+  initial: PricingSettings;
+  filamentCostPerKgCents: number;
+}) {
   const [values, setValues] = useState(initial);
   const [result, setResult] = useState<SettingsResult | null>(null);
   const [pending, startTransition] = useTransition();
-  const setNumber = (key: NumberKey, value: number) => setValues((current) => ({ ...current, [key]: value }));
+  const setNumber = (key: NumberKey, value: number) =>
+    setValues((current) => ({ ...current, [key]: value }));
 
   // La tarifa de máquina no se captura: es desgaste + energía. El servidor la recalcula igual al guardar.
   const priced = useMemo(() => withMachineRate(values), [values]);
@@ -169,7 +235,9 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
                         setNumber(field.key, field.money ? Math.round(raw * 100) : raw);
                       }}
                     />
-                    {field.suffix ? <span className="shrink-0 text-xs text-muted-foreground">{field.suffix}</span> : null}
+                    {field.suffix ? (
+                      <span className="shrink-0 text-xs text-muted-foreground">{field.suffix}</span>
+                    ) : null}
                   </span>
                   <FieldHint>{field.hint}</FieldHint>
                 </Label>
@@ -200,17 +268,35 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
                     max={60}
                     step={0.5}
                     value={values.channels[channel]}
-                    onChange={(event) => setValues((current) => ({ ...current, channels: { ...current.channels, [channel]: Number(event.target.value) || 0 } }))}
+                    onChange={(event) =>
+                      setValues((current) => ({
+                        ...current,
+                        channels: {
+                          ...current.channels,
+                          [channel]: Number(event.target.value) || 0,
+                        },
+                      }))
+                    }
                   />
                   <span className="text-xs text-muted-foreground">%</span>
                 </span>
               </Label>
             ))}
           </div>
-          <FieldHint className="mt-2 block">El precio del canal se sube para que, después de la comisión, te quede el mismo neto.</FieldHint>
+          <FieldHint className="mt-2 block">
+            El precio del canal se sube para que, después de la comisión, te quede el mismo neto.
+          </FieldHint>
           <Label className="mt-4 max-w-xs">
             Redondeo
-            <NativeSelect value={values.rounding} onChange={(event) => setValues((current) => ({ ...current, rounding: event.target.value as RoundingMode }))}>
+            <NativeSelect
+              value={values.rounding}
+              onChange={(event) =>
+                setValues((current) => ({
+                  ...current,
+                  rounding: event.target.value as RoundingMode,
+                }))
+              }
+            >
               {roundingModes.map((mode) => (
                 <option key={mode} value={mode}>
                   {roundingLabels[mode]}
@@ -237,13 +323,15 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
             <dt>Trabajo</dt>
             <dd className="text-right">{formatPesos(preview.cost.laborCents)}</dd>
             <dt className="border-t pt-1 font-medium">Costo</dt>
-            <dd className="border-t pt-1 text-right font-medium">{formatPesos(preview.cost.costCents)}</dd>
+            <dd className="border-t pt-1 text-right font-medium">
+              {formatPesos(preview.cost.costCents)}
+            </dd>
           </dl>
           <table className="mt-4 w-full text-sm tabular-nums">
             <thead className="text-xs text-muted-foreground">
               <tr>
                 <th className="py-1 text-left font-medium">Canal</th>
-                <th className="py-1 text-right font-medium">Precio</th>
+                <th className="py-1 text-right font-medium">Precio sugerido</th>
                 <th className="py-1 text-right font-medium">Ganancia</th>
               </tr>
             </thead>
@@ -252,7 +340,12 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
                 <tr key={price.channel} className="border-t">
                   <td className="py-1">{channelLabels[price.channel]}</td>
                   <td className="py-1 text-right font-medium">{formatPesos(price.priceCents)}</td>
-                  <td className="py-1 text-right">{formatPesos(price.profitCents)}</td>
+                  <td className="py-1 text-right">
+                    {formatPesos(price.profitCents)}
+                    {price.profitPctOnCost !== null ? (
+                      <span className="text-muted-foreground"> · {price.profitPctOnCost}%</span>
+                    ) : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -261,7 +354,12 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
             <Button type="submit" disabled={pending}>
               {pending ? "Guardando…" : "Guardar costos"}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setValues(initial)} disabled={pending}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setValues(initial)}
+              disabled={pending}
+            >
               Deshacer cambios
             </Button>
           </div>
@@ -273,7 +371,10 @@ export function PricingForm({ initial, filamentCostPerKgCents }: { initial: Pric
             .
           </p>
           {result ? (
-            <div className={`mt-2 text-sm ${result.ok ? "text-muted-foreground" : "text-destructive"}`} role="status">
+            <div
+              className={`mt-2 text-sm ${result.ok ? "text-muted-foreground" : "text-destructive"}`}
+              role="status"
+            >
               <p>{result.message}</p>
               {result.errors?.map((error) => (
                 <p key={error}>{error}</p>

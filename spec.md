@@ -391,9 +391,9 @@ Datos del negocio, zona horaria, envíos (recoger, entrega local con costo por z
 
 ### 7.8 Calculadora de costos
 
-`/admin/calculadora`, para todo el equipo. Cotiza una pieza sin pasar por el Lab: se escriben los gramos y el tiempo que da Bambu Studio y devuelve costo, precio y ganancia por canal con la fórmula del §9.2 a la vista (la general en cada bloque y, en el resultado, con los números sustituidos).
+`/admin/calculadora`, para todo el equipo. Cotiza una pieza sin pasar por el Lab: se escriben los gramos y el tiempo que da Bambu Studio y devuelve costo, precio sugerido y ganancia (en pesos y en porcentaje) por canal con la fórmula del §9.2 a la vista (la general en cada bloque y, en el resultado, con los números sustituidos).
 
-- Entradas: hasta 4 colores (pieza y purga en gramos, costo por kg), merma, horas y minutos, piezas iguales, consumo en watts, precio del kWh, desgaste por hora, minutos de diseño y postproceso, extras (empaque, herrajes, otros), licencia, margen, precio mínimo y redondeo.
+- Entradas: hasta 4 colores (pieza y purga en gramos, costo por kg), merma, horas y minutos, piezas iguales, consumo en watts, precio del kWh, tarifa de máquina por hora (luz + uso de la impresora), minutos de diseño y postproceso, extras (empaque, herrajes, otros), licencia, margen, precio mínimo y redondeo.
 - Arranca con los valores de `settings.pricing`. Lo que se cambia en la calculadora no se guarda: sirve para probar escenarios.
 - Usa el mismo motor que los precios sugeridos de producto (`lib/pricing`), así que no puede dar una cifra distinta.
 
@@ -539,10 +539,10 @@ Cantidad: un selector "imprimir N piezas" recalcula. En v1 es lineal (N × una p
 
 | Campo                         | Ejemplo                                     | Nota                                                                              |
 | ----------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
-| `machine_rate_cents_per_hour` | 1,000                                       | Tarifa todo incluido. Se recalcula al guardar: desgaste + watts ÷ 1,000 × kWh     |
+| `machine_rate_cents_per_hour` | 1,500                                       | Tarifa todo incluido ($15/h: luz + uso de la impresora). Se recalcula al guardar: desgaste + watts ÷ 1,000 × kWh |
 | `printer_power_watts`         | 150                                         | Consumo promedio al imprimir (confirmar con un medidor)                           |
 | `electricity_cents_per_kwh`   | 300                                         | Precio de la luz por kWh (viene en el recibo)                                     |
-| `machine_wear_cents_per_hour` | 955                                         | Desgaste (boquilla, placa, mantenimiento) + amortización, sin la luz              |
+| `machine_wear_cents_per_hour` | 1,455                                       | Desgaste (boquilla, placa, mantenimiento) + amortización, sin la luz              |
 | `labor_rate_cents_per_min`    | 300                                         | Diseño y postprocesado                                                            |
 | `default_post_minutes`        | 5                                           | Por pieza (despegar, limpiar, revisar)                                            |
 | `waste_pct`                   | 8                                           | Merma general de filamento sobre el total (fallas, pruebas)                       |

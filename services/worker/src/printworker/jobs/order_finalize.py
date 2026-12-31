@@ -31,7 +31,7 @@ from .slice import get_profile, slice_and_store
 
 DEFAULT_PRICING = {
     "waste_pct": 8,
-    "machine_rate_cents_per_hour": 1000,
+    "machine_rate_cents_per_hour": 1500,
     "default_post_minutes": 5,
     "labor_rate_cents_per_min": 300,
     "cost_overrun_review_pct": 15,

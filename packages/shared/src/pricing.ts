@@ -2,7 +2,13 @@ import { z } from "zod";
 
 /** `settings.pricing` (spec §9.1). El motor de cálculo vive en apps/web/lib/pricing. */
 
-export const salesChannels = ["web", "whatsapp", "marketplace", "mercadolibre", "presencial"] as const;
+export const salesChannels = [
+  "web",
+  "whatsapp",
+  "marketplace",
+  "mercadolibre",
+  "presencial",
+] as const;
 export type SalesChannel = (typeof salesChannels)[number];
 
 export const channelLabels: Record<SalesChannel, string> = {
@@ -67,10 +73,10 @@ export const pricingSettingsSchema = z
 export type PricingSettings = z.infer<typeof pricingSettingsSchema>;
 
 export const defaultPricingSettings: PricingSettings = {
-  machine_rate_cents_per_hour: 1000,
+  machine_rate_cents_per_hour: 1500,
   printer_power_watts: 150,
   electricity_cents_per_kwh: 300,
-  machine_wear_cents_per_hour: 955,
+  machine_wear_cents_per_hour: 1455,
   labor_rate_cents_per_min: 300,
   default_post_minutes: 5,
   default_design_minutes: 0,
@@ -120,7 +126,10 @@ export function parsePricingSettings(value: unknown): PricingSettings {
   const merged = {
     ...defaultPricingSettings,
     ...base,
-    channels: { ...defaultPricingSettings.channels, ...((base as { channels?: object }).channels ?? {}) },
+    channels: {
+      ...defaultPricingSettings.channels,
+      ...((base as { channels?: object }).channels ?? {}),
+    },
   };
   if (
     base.machine_wear_cents_per_hour === undefined &&

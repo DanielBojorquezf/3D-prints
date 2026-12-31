@@ -53,7 +53,7 @@ type Form = {
   laborRate: string;
   watts: string;
   kwh: string;
-  wear: string;
+  machineRate: string;
   packaging: string;
   hardware: string;
   other: string;
@@ -105,7 +105,7 @@ function initialForm(pricing: PricingSettings, filaments: CalculatorFilament[]):
     laborRate: centsToText(defaults.laborRateCentsPerMin),
     watts: String(defaults.printerPowerWatts),
     kwh: centsToText(defaults.electricityCentsPerKwh),
-    wear: centsToText(defaults.machineWearCentsPerHour),
+    machineRate: centsToText(defaults.machineRateCentsPerHour),
     packaging: "0",
     hardware: "0",
     other: "0",
@@ -131,7 +131,7 @@ function toInput(form: Form): CalculatorInput {
     laborRateCentsPerMin: toCents(form.laborRate),
     printerPowerWatts: toNumber(form.watts),
     electricityCentsPerKwh: toCents(form.kwh),
-    machineWearCentsPerHour: toCents(form.wear),
+    machineRateCentsPerHour: toCents(form.machineRate),
     packagingCents: toCents(form.packaging),
     hardwareCents: toCents(form.hardware),
     otherCents: toCents(form.other),
@@ -239,8 +239,7 @@ export function CostCalculator({
   const extrasTotal = cost.extrasCents + cost.licenseCents;
   const withMargin = Math.round(cost.costCents * (1 + settings.margin_pct / 100));
   const minimumApplies = quote.baseCents > withMargin;
-  const profitPct =
-    cost.costCents > 0 ? Math.round((quote.profitCents / cost.costCents) * 100) : null;
+  const pct = (value: number | null) => (value === null ? null : `${n(value)}%`);
 
   const summary = [
     `Cotización · ${result.qty} ${result.qty === 1 ? "pieza" : "piezas"} · ${n(hours)} h de impresión`,
@@ -250,8 +249,10 @@ export function CostCalculator({
     `Trabajo: ${formatPesos(cost.laborCents)}`,
     `Extras: ${formatPesos(extrasTotal)}`,
     `Costo por pieza: ${formatPesos(cost.costCents)}`,
-    `Precio por pieza (${channelLabels[channel]}): ${formatPesos(quote.priceCents)}`,
-    `Ganancia por pieza: ${formatPesos(quote.profitCents)}`,
+    `Precio sugerido por pieza (${channelLabels[channel]}): ${formatPesos(quote.priceCents)}`,
+    `Ganancia por pieza: ${formatPesos(quote.profitCents)}${
+      quote.profitPctOnCost !== null ? ` (${n(quote.profitPctOnCost)}% sobre el costo)` : ""
+    }${quote.profitPctOnNet !== null ? ` · ${n(quote.profitPctOnNet)}% del neto` : ""}`,
     ...(result.qty > 1
       ? [
           `Total por ${result.qty} piezas: ${formatPesos(totals.priceCents)} (ganancia ${formatPesos(totals.profitCents)})`,
@@ -289,7 +290,7 @@ export function CostCalculator({
           <Card>
             <CardHeader
               title="Material"
-              description="Los gramos por color salen de Bambu Studio después de rebanar. La purga es lo que se tira en cada cambio de color."
+              description="Los gramos de la pieza y de la purga salen de Bambu Studio después de rebanar. El costo es (pieza + purga) × precio del kilo, más la merma."
               action={
                 <Button
                   variant="outline"
@@ -388,9 +389,12 @@ export function CostCalculator({
           <Card>
             <CardHeader
               title="Impresión y energía"
-              description="El tiempo sale del rebanado. La máquina cuesta por la luz que gasta y por lo que se desgasta."
+              description="El tiempo sale del rebanado. Cada hora de impresora se cobra a una tarifa todo incluido: luz y uso de la máquina."
             />
-            <Formula>energía = horas × (watts ÷ 1,000) × $/kWh · desgaste = horas × $/h</Formula>
+            <Formula>
+              máquina = horas × $/h · energía = horas × (watts ÷ 1,000) × $/kWh · desgaste = máquina
+              − energía
+            </Formula>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <NumberField
                 label="Horas de impresión"
@@ -427,14 +431,21 @@ export function CostCalculator({
                 hint="Viene en tu recibo de CFE."
               />
               <NumberField
-                label="Desgaste de máquina"
+                label="Impresora y energía"
                 prefix="$"
                 suffix="/h"
-                value={form.wear}
-                onValueChange={setText("wear")}
-                hint="Boquilla, cama, mantenimiento y lo que costó la impresora."
+                value={form.machineRate}
+                onValueChange={setText("machineRate")}
+                hint="Tarifa todo incluido: luz más uso de la P2S."
               />
             </div>
+            <p className="mt-3 font-mono text-xs text-muted-foreground tabular-nums">
+              {formatPesos(settings.machine_rate_cents_per_hour)}/h ={" "}
+              {formatPesos(
+                settings.machine_rate_cents_per_hour - settings.machine_wear_cents_per_hour,
+              )}{" "}
+              de luz + {formatPesos(settings.machine_wear_cents_per_hour)} de uso de máquina
+            </p>
           </Card>
 
           <Card>
@@ -555,7 +566,7 @@ export function CostCalculator({
           <Card>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-sm text-muted-foreground">Precio por pieza</p>
+                <p className="text-sm text-muted-foreground">Precio sugerido</p>
                 <p className="mt-1 text-4xl leading-none font-semibold tracking-tight tabular-nums">
                   {formatPesos(quote.priceCents)}
                 </p>
@@ -574,22 +585,31 @@ export function CostCalculator({
                 </NativeSelect>
               </Label>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Cuesta{" "}
-              <span className="font-medium text-foreground tabular-nums">
-                {formatPesos(cost.costCents)}
-              </span>{" "}
-              y deja{" "}
-              <span
-                className={cn(
-                  "font-medium tabular-nums",
-                  quote.profitCents < 0 ? "text-destructive" : "text-success",
-                )}
-              >
-                {formatPesos(quote.profitCents)}
-              </span>{" "}
-              de ganancia{profitPct !== null ? ` (${profitPct}% sobre el costo)` : ""}.
-            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-lg bg-muted px-3 py-2">
+                <p className="text-xs text-muted-foreground">Costo por pieza</p>
+                <p className="mt-0.5 text-lg font-semibold tabular-nums">
+                  {formatPesos(cost.costCents)}
+                </p>
+              </div>
+              <div className="rounded-lg bg-muted px-3 py-2">
+                <p className="text-xs text-muted-foreground">Ganancia por pieza</p>
+                <p
+                  className={cn(
+                    "mt-0.5 text-lg font-semibold tabular-nums",
+                    quote.profitCents < 0 ? "text-destructive" : "text-success",
+                  )}
+                >
+                  {formatPesos(quote.profitCents)}
+                </p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {pct(quote.profitPctOnCost)
+                    ? `${pct(quote.profitPctOnCost)} sobre el costo`
+                    : "Sin costo"}
+                  {pct(quote.profitPctOnNet) ? ` · ${pct(quote.profitPctOnNet)} del neto` : ""}
+                </p>
+              </div>
+            </div>
 
             {shares.length > 0 ? (
               <>
@@ -630,6 +650,11 @@ export function CostCalculator({
                 ))}
               />
               <Line
+                label="Impresora y energía"
+                value={formatPesos(cost.machineCents)}
+                formula={`${n(hours)} h × ${formatPesos(settings.machine_rate_cents_per_hour)}/h`}
+              />
+              <Line
                 label="Energía"
                 value={formatPesos(cost.energyCents)}
                 formula={`${n(hours)} h × ${n(kilowatts)} kW × ${formatPesos(settings.electricity_cents_per_kwh)}/kWh`}
@@ -637,7 +662,7 @@ export function CostCalculator({
               <Line
                 label="Desgaste de máquina"
                 value={formatPesos(cost.wearCents)}
-                formula={`${n(hours)} h × ${formatPesos(settings.machine_wear_cents_per_hour)}/h`}
+                formula={`${formatPesos(cost.machineCents)} − ${formatPesos(cost.energyCents)}`}
               />
               <Line
                 label="Trabajo"
@@ -653,7 +678,7 @@ export function CostCalculator({
                 strong
                 label="Costo por pieza"
                 value={formatPesos(cost.costCents)}
-                formula="material + energía + desgaste + trabajo + extras"
+                formula="material + impresora y energía + trabajo + extras"
               />
               <Line
                 label="Precio base"
@@ -677,8 +702,14 @@ export function CostCalculator({
               <Line
                 strong
                 label="Ganancia por pieza"
-                value={formatPesos(quote.profitCents)}
-                formula={`${formatPesos(quote.priceCents)} − ${formatPesos(quote.commissionCents)} − ${formatPesos(cost.costCents)}`}
+                value={`${formatPesos(quote.profitCents)}${
+                  quote.profitPctOnCost !== null ? ` · ${n(quote.profitPctOnCost)}%` : ""
+                }`}
+                formula={`${formatPesos(quote.priceCents)} − ${formatPesos(quote.commissionCents)} − ${formatPesos(cost.costCents)}${
+                  quote.profitPctOnCost !== null
+                    ? ` · ${formatPesos(quote.profitCents)} ÷ ${formatPesos(cost.costCents)}`
+                    : ""
+                }`}
               />
             </dl>
 
@@ -687,7 +718,11 @@ export function CostCalculator({
                 Por {result.qty} piezas: cobras{" "}
                 <span className="font-medium">{formatPesos(totals.priceCents)}</span>, cuestan{" "}
                 {formatPesos(totals.costCents)} y ganas{" "}
-                <span className="font-medium">{formatPesos(totals.profitCents)}</span>.
+                <span className="font-medium">{formatPesos(totals.profitCents)}</span>
+                {quote.profitPctOnCost !== null
+                  ? ` (${n(quote.profitPctOnCost)}% sobre el costo)`
+                  : ""}
+                .
               </p>
             ) : null}
 
@@ -718,8 +753,9 @@ export function CostCalculator({
                 <tr>
                   <th className="py-1.5 text-left font-medium">Canal</th>
                   <th className="py-1.5 text-right font-medium">Comisión</th>
-                  <th className="py-1.5 text-right font-medium">Precio</th>
+                  <th className="py-1.5 text-right font-medium">Precio sugerido</th>
                   <th className="py-1.5 text-right font-medium">Ganancia</th>
+                  <th className="py-1.5 text-right font-medium">%</th>
                 </tr>
               </thead>
               <tbody>
@@ -734,6 +770,9 @@ export function CostCalculator({
                     </td>
                     <td className="py-1.5 text-right">{formatPesos(price.priceCents)}</td>
                     <td className="py-1.5 text-right">{formatPesos(price.profitCents)}</td>
+                    <td className="py-1.5 text-right text-muted-foreground">
+                      {price.profitPctOnCost !== null ? `${n(price.profitPctOnCost)}%` : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -752,11 +791,15 @@ export function CostCalculator({
         className="sticky bottom-3 z-10 mt-4 flex items-center justify-between gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-lg xl:hidden"
       >
         <span className="text-sm">
-          Precio{" "}
+          Sugerido{" "}
           <span className="text-base font-semibold tabular-nums">
             {formatPesos(quote.priceCents)}
           </span>
-          <span className="text-primary-foreground/70"> · costo {formatPesos(cost.costCents)}</span>
+          <span className="text-primary-foreground/70">
+            {" "}
+            · ganancia {formatPesos(quote.profitCents)}
+            {quote.profitPctOnCost !== null ? ` (${n(quote.profitPctOnCost)}%)` : ""}
+          </span>
         </span>
         <span className="text-sm font-medium underline underline-offset-2">Ver desglose</span>
       </a>
